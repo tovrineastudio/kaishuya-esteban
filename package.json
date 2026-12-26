@@ -7,8 +7,8 @@
     "start": "node server.js",
     "pwa:icons": "node scripts/generate-icons.js",
     "pwa:update": "node scripts/update-pwa.js",
-    "build": "node scripts/update-pwa.js && node --check server.js && node --check whole-canvas.js && node --check whole-canvas-touch.js && node --check pwa-manager.js && node --check sw.js && node --check game-menu.js && node --check chapter4-bgm.js && node --check game-sfx.js",
-    "lint": "node --check server.js && node --check whole-canvas.js && node --check whole-canvas-touch.js && node --check pwa-manager.js && node --check sw.js && node --check game-menu.js && node --check chapter4-bgm.js && node --check game-sfx.js && node --check scripts/update-pwa.js && node --check scripts/generate-icons.js"
+    "build": "node scripts/update-pwa.js && node --check server.js && node --check i18n.js && node --check story-en.js && node --check chapter-display.js && node --check clue-link-puzzle.js && node --check exploration-enhancements.js && node --check desktop-exploration-fit.js && node --check flow.js && node --check whole-canvas.js && node --check whole-canvas-touch.js && node --check pwa-manager.js && node --check sw.js && node --check game-menu.js && node --check chapter4-bgm.js && node --check game-sfx.js",
+    "lint": "node --check server.js && node --check i18n.js && node --check story-en.js && node --check chapter-display.js && node --check clue-link-puzzle.js && node --check exploration-enhancements.js && node --check desktop-exploration-fit.js && node --check flow.js && node --check whole-canvas.js && node --check whole-canvas-touch.js && node --check pwa-manager.js && node --check sw.js && node --check game-menu.js && node --check chapter4-bgm.js && node --check game-sfx.js && node --check scripts/update-pwa.js && node --check scripts/generate-icons.js"
   },
   "dependencies": {
     "express": "^4.21.2"

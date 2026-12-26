@@ -506,16 +506,16 @@
         <path d="M51 22l4 3 3-4"/>
       </svg>
       <span class="orientation-eyebrow">LANDSCAPE MODE</span>
-      <h2>端末を横向きにしてください</h2>
-      <p>このゲームは横画面プレイに最適化されています。端末を横向きにすると、探索画面や文字が大きく見やすく表示されます。</p>
+      <h2 id="orientation-title">端末を横向きにしてください</h2>
+      <p id="orientation-desc">このゲームは横画面プレイに最適化されています。端末を横向きにすると、探索画面や文字が大きく見やすく表示されます。</p>
       <button id="orientation-dismiss" type="button">このまま続ける</button>
     </div>
   </section>
 
   <aside id="pwa-update-banner" role="status" aria-live="polite" hidden>
     <div class="pwa-update-copy">
-      <strong>新しいバージョンが利用可能です</strong>
-      <span>セーブデータを保持したまま最新版に更新できます。</span>
+      <strong id="pwa-update-title">新しいバージョンが利用可能です</strong>
+      <span id="pwa-update-desc">セーブデータを保持したまま最新版に更新できます。</span>
     </div>
     <div class="pwa-update-actions">
       <button id="pwa-update-apply" type="button">今すぐ更新</button>
@@ -541,7 +541,8 @@
     <span id="canvas-ratio" role="status" aria-live="polite"></span>
   </nav>
 
-  <script src="./whole-canvas.js?v=10"></script>
-  <script src="./pwa-manager.js?v=1"></script>
+  <script src="./i18n.js?v=1"></script>
+  <script src="./whole-canvas.js?v=11"></script>
+  <script src="./pwa-manager.js?v=2"></script>
 </body>
 </html>

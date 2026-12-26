@@ -41,6 +41,8 @@
     const doc = win.document;
     const frame = doc.getElementById('game-frame');
     const updateBanner = doc.getElementById('pwa-update-banner');
+    const updateTitleEl = doc.getElementById('pwa-update-title');
+    const updateDescEl = doc.getElementById('pwa-update-desc');
     const updateApplyBtn = doc.getElementById('pwa-update-apply');
     const updateLaterBtn = doc.getElementById('pwa-update-later');
     const installModal = doc.getElementById('pwa-install-modal');
@@ -49,6 +51,16 @@
     const installModalClose = doc.getElementById('pwa-install-close');
     const toast = doc.getElementById('fullscreen-toast');
     const toastText = doc.getElementById('fullscreen-toast-text');
+    const t = (ja, en) => (win.gameI18n?.t ? win.gameI18n.t(ja, en) : ja);
+
+    function applyPwaLang() {
+      if (updateTitleEl) updateTitleEl.textContent = t('新しいバージョンが利用可能です', 'Update Available');
+      if (updateDescEl) updateDescEl.textContent = t('セーブデータを保持したまま最新版に更新できます。', 'Update to the latest version while keeping your save data intact.');
+      if (updateApplyBtn) updateApplyBtn.textContent = t('今すぐ更新', 'Update Now');
+      if (updateLaterBtn) updateLaterBtn.textContent = t('あとで', 'Later');
+      if (installModalClose) installModalClose.textContent = t('閉じる', 'Close');
+      if (installModal && !installModal.hidden) openInstallGuide();
+    }
 
     let deferredPrompt = null;
     let registration = null;
@@ -125,7 +137,10 @@
       if (!isSafeScreen && !notifiedGameplayUpdate) {
         notifiedGameplayUpdate = true;
         showNotice(
-          '新しいバージョンの準備ができました。プレイはそのまま続けられます（メニューまたはタイトル画面から更新できます）。',
+          t(
+            '新しいバージョンの準備ができました。プレイはそのまま続けられます（メニューまたはタイトル画面から更新できます）。',
+            'A new version is ready. Keep playing—you can update anytime from the Menu or Title screen.'
+          ),
           6500
         );
       }
@@ -139,7 +154,7 @@
       }
       updateDismissed = true;
       if (updateBanner) updateBanner.hidden = true;
-      showNotice('新しいバージョンを適用しています…', 4000);
+      showNotice(t('新しいバージョンを適用しています…', 'Applying update…'), 4000);
       try {
         target.postMessage({ type: 'SKIP_WAITING' });
         return true;
@@ -186,7 +201,7 @@
               cacheProgress = null;
               broadcastState();
               if (isTitleScreen) {
-                showNotice('オフラインプレイの準備が完了しました。', 4200);
+                showNotice(t('オフラインプレイの準備が完了しました。', 'Ready for offline play.'), 4200);
               }
             }
           }
@@ -244,35 +259,55 @@
       if (!installModal || !installModalTitle || !installModalBody) return;
       const ios = detectIos(win);
       const smartphone = detectSmartphone(win);
+      const en = win.gameI18n?.isEn?.();
 
       if (ios) {
-        installModalTitle.textContent = 'ホーム画面に追加してアプリとして起動';
-        installModalBody.innerHTML =
-          '<p>iPhone / iPad の Safari では、以下の手順でホーム画面にアプリとして追加できます。</p>' +
-          '<ol class="pwa-install-steps">' +
-          '<li>Safari の<strong>「共有」ボタン</strong>（四角から上矢印のアイコン）をタップします。</li>' +
-          '<li>メニューを下にスクロールし、<strong>「ホーム画面に追加」</strong>を選択します。</li>' +
-          '<li>右上の<strong>「追加」</strong>をタップすると、ホーム画面からアドレスバーなしのアプリとして起動できます。</li>' +
-          '</ol>' +
-          '<p class="pwa-install-note">※ Safari ブラウザ版とホーム画面アプリ版では、iOS の仕様により保存領域が分かれます。セーブを引き継ぐ場合は、ゲーム内メニュー「セーブデータの確認」から書き出し・読み込みをご利用ください。</p>';
+        installModalTitle.textContent = en ? 'Add to Home Screen' : 'ホーム画面に追加してアプリとして起動';
+        installModalBody.innerHTML = en
+          ? '<p>In Safari on iPhone / iPad, add this game to your Home Screen:</p>' +
+            '<ol class="pwa-install-steps">' +
+            '<li>Tap Safari’s <strong>Share</strong> button (square with an upward arrow).</li>' +
+            '<li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>' +
+            '<li>Tap <strong>Add</strong> in the top right to launch full-screen without an address bar.</li>' +
+            '</ol>' +
+            '<p class="pwa-install-note">Note: iOS keeps browser and Home Screen storage separate. To transfer saves, use Export / Import under Menu → Save Data.</p>'
+          : '<p>iPhone / iPad の Safari では、以下の手順でホーム画面にアプリとして追加できます。</p>' +
+            '<ol class="pwa-install-steps">' +
+            '<li>Safari の<strong>「共有」ボタン</strong>（四角から上矢印のアイコン）をタップします。</li>' +
+            '<li>メニューを下にスクロールし、<strong>「ホーム画面に追加」</strong>を選択します。</li>' +
+            '<li>右上の<strong>「追加」</strong>をタップすると、ホーム画面からアドレスバーなしのアプリとして起動できます。</li>' +
+            '</ol>' +
+            '<p class="pwa-install-note">※ Safari ブラウザ版とホーム画面アプリ版では、iOS の仕様により保存領域が分かれます。セーブを引き継ぐ場合は、ゲーム内メニュー「セーブデータの確認」から書き出し・読み込みをご利用ください。</p>';
       } else if (smartphone) {
-        installModalTitle.textContent = 'アプリとしてインストール';
-        installModalBody.innerHTML =
-          '<p>お使いのブラウザでは直接インストール画面を開けませんでした。以下の方法をお試しください。</p>' +
-          '<ol class="pwa-install-steps">' +
-          '<li>Chrome / Edge などのブラウザメニュー（<strong>⋮</strong>）を開きます。</li>' +
-          '<li><strong>「アプリをインストール」</strong>または<strong>「ホーム画面に追加」</strong>を選択します。</li>' +
-          '</ol>' +
-          '<p class="pwa-install-note">※ 非対応のブラウザやアプリ内ブラウザをご利用の場合でも、このまま通常のブラウザゲームとして最後までプレイできます。</p>';
+        installModalTitle.textContent = en ? 'Install App' : 'アプリとしてインストール';
+        installModalBody.innerHTML = en
+          ? '<p>Your browser could not open the install prompt directly. Try these steps:</p>' +
+            '<ol class="pwa-install-steps">' +
+            '<li>Open the browser menu (<strong>⋮</strong>) in Chrome or Edge.</li>' +
+            '<li>Select <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>' +
+            '</ol>' +
+            '<p class="pwa-install-note">Note: Even if your browser does not support installation, you can play the entire game right here.</p>'
+          : '<p>お使いのブラウザでは直接インストール画面を開けませんでした。以下の方法をお試しください。</p>' +
+            '<ol class="pwa-install-steps">' +
+            '<li>Chrome / Edge などのブラウザメニュー（<strong>⋮</strong>）を開きます。</li>' +
+            '<li><strong>「アプリをインストール」</strong>または<strong>「ホーム画面に追加」</strong>を選択します。</li>' +
+            '</ol>' +
+            '<p class="pwa-install-note">※ 非対応のブラウザやアプリ内ブラウザをご利用の場合でも、このまま通常のブラウザゲームとして最後までプレイできます。</p>';
       } else {
-        installModalTitle.textContent = 'アプリとしてインストール';
-        installModalBody.innerHTML =
-          '<p>Chrome や Microsoft Edge などの対応ブラウザでは、デスクトップアプリとしてインストールできます。</p>' +
-          '<ol class="pwa-install-steps">' +
-          '<li>アドレスバー右端の<strong>インストールアイコン</strong>、またはブラウザメニューの<strong>「回収屋エステバン をインストール」</strong>を選択してください。</li>' +
-          '<li>インストール後は独立したウィンドウで起動し、オフラインでもプレイできます。</li>' +
-          '</ol>' +
-          '<p class="pwa-install-note">※ 埋め込み表示や非対応ブラウザではインストール機能が利用できない場合がありますが、通常どおりブラウザ上でプレイできます。</p>';
+        installModalTitle.textContent = en ? 'Install App' : 'アプリとしてインストール';
+        installModalBody.innerHTML = en
+          ? '<p>In supported browsers like Chrome or Microsoft Edge, you can install this as a desktop app:</p>' +
+            '<ol class="pwa-install-steps">' +
+            '<li>Click the <strong>Install icon</strong> in the address bar, or open the browser menu and select <strong>Install Salvager Esteban</strong>.</li>' +
+            '<li>Once installed, it launches in its own window and works offline.</li>' +
+            '</ol>' +
+            '<p class="pwa-install-note">Note: Embedded frames or unsupported browsers may not allow installation, but the full game works normally in your browser.</p>'
+          : '<p>Chrome や Microsoft Edge などの対応ブラウザでは、デスクトップアプリとしてインストールできます。</p>' +
+            '<ol class="pwa-install-steps">' +
+            '<li>アドレスバー右端の<strong>インストールアイコン</strong>、またはブラウザメニューの<strong>「回収屋エステバン をインストール」</strong>を選択してください。</li>' +
+            '<li>インストール後は独立したウィンドウで起動し、オフラインでもプレイできます。</li>' +
+            '</ol>' +
+            '<p class="pwa-install-note">※ 埋め込み表示や非対応ブラウザではインストール機能が利用できない場合がありますが、通常どおりブラウザ上でプレイできます。</p>';
       }
 
       installModal.hidden = false;
@@ -293,7 +328,7 @@
           await promptEvent.prompt();
           const choice = await promptEvent.userChoice;
           if (choice?.outcome === 'accepted') {
-            showNotice('インストールを開始しました。', 4000);
+            showNotice(t('インストールを開始しました。', 'Installation started.'), 4000);
           }
         } catch (_) {
           openInstallGuide();
@@ -312,7 +347,7 @@
     win.addEventListener('appinstalled', () => {
       deferredPrompt = null;
       broadcastState();
-      showNotice('回収屋エステバン をアプリとしてインストールしました。', 5000);
+      showNotice(t('回収屋エステバン をアプリとしてインストールしました。', 'Salvager Esteban has been installed.'), 5000);
     });
 
     win.addEventListener('online', () => {
@@ -322,7 +357,7 @@
 
     win.addEventListener('offline', () => {
       broadcastState();
-      showNotice('オフライン状態です。キャッシュ済みのデータで引き続きプレイできます。', 5000);
+      showNotice(t('オフライン状態です。キャッシュ済みのデータで引き続きプレイできます。', 'You are offline. You can continue playing with cached data.'), 5000);
     });
 
     doc.addEventListener('visibilitychange', () => {
@@ -401,6 +436,8 @@
       } catch (_) {}
     });
 
+    win.addEventListener('orbital-lang-change', applyPwaLang);
+    applyPwaLang();
     registerServiceWorker();
     broadcastState();
 

@@ -2,7 +2,9 @@
 (() => {
   'use strict';
   const game = () => window.storyGame;
-  const chapters = Object.keys(window.chapterDisplay.entries).map(id => [id, window.chapterDisplay.name(id)]);
+  const t = (ja, en) => (window.gameI18n?.t ? window.gameI18n.t(ja, en) : ja);
+  const isEn = () => !!window.gameI18n?.isEn?.();
+  const chapters = () => Object.keys(window.chapterDisplay.entries).map(id => [id, window.chapterDisplay.name(id)]);
   const style = document.createElement('style');
   style.textContent = `
     #gameMenuOpen{position:fixed;z-index:20010;top:max(12px,env(safe-area-inset-top));right:calc(max(12px,env(safe-area-inset-right)) + var(--fs-menu-offset,0px));padding:10px 17px;background:rgba(11,29,42,.9);color:#e7f5ff;border:1px solid #658da5;border-radius:8px;font:600 13px/1.4 system-ui,sans-serif;cursor:pointer;box-shadow:0 3px 16px #0008}
@@ -33,11 +35,11 @@
   `;
   document.head.append(style);
   const open = document.createElement('button');
-  open.id = 'gameMenuOpen'; open.type = 'button'; open.innerHTML = '<span aria-hidden="true">☰</span> <span class="gm-open-label">メニュー</span>'; open.setAttribute('aria-label','メニュー');
+  open.id = 'gameMenuOpen'; open.type = 'button'; open.innerHTML = `<span aria-hidden="true">☰</span> <span class="gm-open-label">${t('メニュー','Menu')}</span>`; open.setAttribute('aria-label',t('メニュー','Menu'));
   open.setAttribute('aria-haspopup','dialog');
   const shade = document.createElement('div');
   shade.id='gameMenuShade'; shade.hidden=true;
-  shade.innerHTML='<section class="gm-panel" role="dialog" aria-modal="true" aria-label="ゲームメニュー"><button class="gm-close" type="button" aria-label="閉じる">×</button><div id="gameMenuBody"></div></section>';
+  shade.innerHTML=`<section class="gm-panel" role="dialog" aria-modal="true" aria-label="${t('ゲームメニュー','Game Menu')}"><button class="gm-close" type="button" aria-label="${t('閉じる','Close')}">×</button><div id="gameMenuBody"></div></section>`;
   document.body.append(open,shade);
   const body = shade.querySelector('#gameMenuBody');
   const close = () => { shade.hidden=true; open.focus(); };
@@ -69,6 +71,18 @@
       window.parent.postMessage({ type: 'orbital-apply-update' }, location.origin);
     }
   }
+  function switchLanguage(nextLang) {
+    if (!window.gameI18n) return;
+    if (window.gameI18n.getLang() === nextLang) return;
+    try {
+      // Preserve current scene/stage state cleanly before reloading in the new language
+      if (!document.body.classList.contains('title-screen-active')) {
+        game().saveProgress?.();
+      }
+    } catch (_) {}
+    game().updateSettings?.({ lang: nextLang });
+    window.gameI18n.setLang(nextLang, { reload: true });
+  }
   window.addEventListener('message', e => {
     if (e.source !== window.parent || e.origin !== location.origin) return;
     if (e.data?.type === 'orbital-fs-state') {
@@ -83,7 +97,9 @@
         const fsMenuBtn = body.querySelector('button[data-action="toggleFullscreen"]');
         if (fsMenuBtn) {
           if (fsState.hideFullscreenUi) fsMenuBtn.remove();
-          else fsMenuBtn.textContent = fsState.isFullscreen ? '全画面を解除（EXIT FULLSCREEN）' : '全画面表示（FULLSCREEN）';
+          else fsMenuBtn.textContent = fsState.isFullscreen
+            ? t('全画面を解除（EXIT FULLSCREEN）', 'Exit Fullscreen')
+            : t('全画面表示（FULLSCREEN）', 'Fullscreen');
         }
       }
     }
@@ -104,16 +120,19 @@
   }
   function main(){
     const d=data();
-    const fsLabel=fsState.isFullscreen?'全画面を解除（EXIT FULLSCREEN）':'全画面表示（FULLSCREEN）';
-    show(`<h2>回収屋エステバン</h2><p class="gm-meta" style="margin:-6px 0 12px">© 2026 Tovrinea Studio</p>${d.replay?'<p class="gm-note">章の再プレイ中です。本編の記録は保護されています。</p>':''}${pwaState.updateReady?'<p class="gm-note">新しいバージョンが利用可能です（セーブデータは保持されます）。</p>':''}<div class="gm-actions">
-      ${button('ゲームに戻る','close')}${!fsState.hideFullscreenUi?button(fsLabel,'toggleFullscreen'):''}${pwaState.updateReady?button('新しいバージョンを適用（更新）','confirmUpdate',false,'gm-primary'):''}${button('続きから','continue',!d.hasSave || d.replay)}${button('最初から','new')}
-      ${button('章を選ぶ','chapters',!d.hasSave || d.replay)}${button('セーブデータの確認','save')}${button('設定','settings')}
-      ${d.replay?button('再プレイを終了して本編へ','exitReplay',false,'gm-primary'):''}
+    const fsLabel=fsState.isFullscreen
+      ? t('全画面を解除（EXIT FULLSCREEN）','Exit Fullscreen')
+      : t('全画面表示（FULLSCREEN）','Fullscreen');
+    const langToggleLabel = isEn() ? 'Language: English → 日本語' : '言語：日本語 → English';
+    show(`<h2>${t('回収屋エステバン','Salvager Esteban')}</h2><p class="gm-meta" style="margin:-6px 0 12px">© 2026 Tovrinea Studio</p>${d.replay?`<p class="gm-note">${t('章の再プレイ中です。本編の記録は保護されています。','Chapter Replay active. Main progress is safely preserved.')}</p>`:''}${pwaState.updateReady?`<p class="gm-note">${t('新しいバージョンが利用可能です（セーブデータは保持されます）。','A new version is ready (save data will be preserved).')}</p>`:''}<div class="gm-actions">
+      ${button(t('ゲームに戻る','Resume'),'close')}${!fsState.hideFullscreenUi?button(fsLabel,'toggleFullscreen'):''}${pwaState.updateReady?button(t('新しいバージョンを適用（更新）','Apply Update'),'confirmUpdate',false,'gm-primary'):''}${button(langToggleLabel,'toggleLang')}${button(t('続きから','Continue'),'continue',!d.hasSave || d.replay)}${button(t('最初から','New Game'),'new')}
+      ${button(t('章を選ぶ','Chapters'),'chapters',!d.hasSave || d.replay)}${button(t('セーブデータの確認','Save Data'),'save')}${button(t('設定','Settings'),'settings')}
+      ${d.replay?button(t('再プレイを終了して本編へ','Exit Replay & Return'),'exitReplay',false,'gm-primary'):''}
     </div>`);
   }
-  function confirmUpdate(){show(`<h2>最新版へ更新</h2><p>新しいバージョンのゲームデータを適用して再読み込みします。現在のセーブデータと設定はそのまま保持されます。</p><div class="gm-actions">${button('キャンセル','main')}${button('今すぐ更新する','doApplyUpdate',false,'gm-primary')}</div>`);}
-  function confirmNew(){show(`<h2>最初から</h2><p>ゲームを最初からやり直しますか？</p><p class="gm-warning">現在の進行状況は失われます。この操作は取り消せません。</p><div class="gm-actions">${button('キャンセル','main')}${button('最初からやり直す','doNew',false,'gm-danger')}</div>`);}
-  function confirmReplayExit(){show(`<h2>再プレイを終了</h2><p>再プレイ中の進行状況は破棄され、本編の保存地点に戻ります。</p><div class="gm-actions">${button('キャンセル','main')}${button('本編に戻る','doExitReplay',false,'gm-primary')}</div>`);}
+  function confirmUpdate(){show(`<h2>${t('最新版へ更新','Apply Update')}</h2><p>${t('新しいバージョンのゲームデータを適用して再読み込みします。現在のセーブデータと設定はそのまま保持されます。','Reload to apply the latest version. Your save data and settings will remain intact.')}</p><div class="gm-actions">${button(t('キャンセル','Cancel'),'main')}${button(t('今すぐ更新する','Update Now'),'doApplyUpdate',false,'gm-primary')}</div>`);}
+  function confirmNew(){show(`<h2>${t('最初から','New Game')}</h2><p>${t('ゲームを最初からやり直しますか？','Start over from the beginning?')}</p><p class="gm-warning">${t('現在の進行状況は失われます。この操作は取り消せません。','Current progress will be erased. This cannot be undone.')}</p><div class="gm-actions">${button(t('キャンセル','Cancel'),'main')}${button(t('最初からやり直す','Erase & Start Over'),'doNew',false,'gm-danger')}</div>`);}
+  function confirmReplayExit(){show(`<h2>${t('再プレイを終了','Exit Replay')}</h2><p>${t('再プレイ中の進行状況は破棄され、本編の保存地点に戻ります。','Replay progress will be discarded and you will return to your main save.')}</p><div class="gm-actions">${button(t('キャンセル','Cancel'),'main')}${button(t('本編に戻る','Return to Main Save'),'doExitReplay',false,'gm-primary')}</div>`);}
   function buildSaveBackupJson(){
     let save=null,settings=null;
     try{save=JSON.parse(localStorage.getItem('orbital-salvage-save-v1')||'null');}catch(_){}
@@ -122,13 +141,13 @@
   }
   function restoreSaveBackupJson(rawText){
     let parsed;
-    try{parsed=JSON.parse(String(rawText||'').trim());}catch(_){return {ok:false,error:'JSON形式が正しくありません。'};}
-    if(!parsed||typeof parsed!=='object')return {ok:false,error:'セーブデータの形式が不正です。'};
-    const isWrapped=parsed.app==='回収屋エステバン'||parsed.app==='ORBITAL SALVAGE';
+    try{parsed=JSON.parse(String(rawText||'').trim());}catch(_){return {ok:false,error:t('JSON形式が正しくありません。','Invalid JSON format.')};}
+    if(!parsed||typeof parsed!=='object')return {ok:false,error:t('セーブデータの形式が不正です。','Invalid save data format.')};
+    const isWrapped=parsed.app==='回収屋エステバン'||parsed.app==='ORBITAL SALVAGE'||parsed.app==='Salvager Esteban';
     const saveObj=isWrapped?parsed.save:parsed;
     const settingsObj=isWrapped?parsed.settings:null;
     if(saveObj!==null&&saveObj!==undefined){
-      if(typeof saveObj!=='object'||saveObj.version!==1)return {ok:false,error:'対応していないセーブデータ形式です。'};
+      if(typeof saveObj!=='object'||saveObj.version!==1)return {ok:false,error:t('対応していないセーブデータ形式です。','Unsupported save data version.')};
     }
     try{
       if(saveObj)localStorage.setItem('orbital-salvage-save-v1',JSON.stringify(saveObj));
@@ -136,39 +155,42 @@
       sessionStorage.removeItem('orbital-salvage-replay-active');
       localStorage.removeItem('orbital-salvage-replay-v1');
       return {ok:true};
-    }catch(_){return {ok:false,error:'保存領域への書き込みに失敗しました。'};}
+    }catch(_){return {ok:false,error:t('保存領域への書き込みに失敗しました。','Could not write to browser storage.')};}
   }
   function saveBackupView(){
     const jsonText=buildSaveBackupJson();
-    show(`<h2>セーブの引き継ぎ・バックアップ</h2><p class="gm-note">ブラウザ版とホーム画面アプリ版（iOS Safari 等）の間で進行状況を引き継ぐ場合や、端末移行時のバックアップに使えます。</p><textarea id="gmSaveCode" rows="5" style="width:100%;background:#091722;color:#dceef5;border:1px solid #598299;border-radius:6px;padding:8px;font:12px/1.5 ui-monospace,Consolas,monospace;resize:vertical">${escape(jsonText)}</textarea><div class="gm-actions" style="margin-top:10px">${button('バックアップをコピー','copyBackup',false,'gm-primary')}${button('JSONファイルとして保存','downloadBackup')}${button('貼り付けたデータを読み込む','importBackup')}${button('戻る','save')}</div>`);
+    show(`<h2>${t('セーブの引き継ぎ・バックアップ','Save Transfer & Backup')}</h2><p class="gm-note">${t('ブラウザ版とホーム画面アプリ版（iOS Safari 等）の間で進行状況を引き継ぐ場合や、端末移行時のバックアップに使えます。','Use this to transfer progress between Browser and Home Screen App (e.g., iOS Safari), or to back up across devices.')}</p><textarea id="gmSaveCode" rows="5" style="width:100%;background:#091722;color:#dceef5;border:1px solid #598299;border-radius:6px;padding:8px;font:12px/1.5 ui-monospace,Consolas,monospace;resize:vertical">${escape(jsonText)}</textarea><div class="gm-actions" style="margin-top:10px">${button(t('バックアップをコピー','Copy Backup'),'copyBackup',false,'gm-primary')}${button(t('JSONファイルとして保存','Download JSON'),'downloadBackup')}${button(t('貼り付けたデータを読み込む','Import Pasted Data'),'importBackup')}${button(t('戻る','Back'),'save')}</div>`);
   }
   function saveInfo(){
     const d=data();
-    const fmt=d.savedAt?new Date(d.savedAt).toLocaleString('ja-JP'):'旧形式のため記録なし';
-    const names=keys=>chapters.filter(([id])=>keys.includes(id)).map(([,label])=>label).join('、')||'なし';
-    show(`<h2>セーブデータ</h2><div class="gm-line">現在の章：${escape(d.chapterName)}</div><div class="gm-line">最終保存：${escape(fmt)}</div><div class="gm-line">到達済み：${escape(names(d.reached))}</div><div class="gm-line">クリア済み：${escape(names(d.completed))}</div><div class="gm-line">自動セーブ：${d.healthy?'有効':'保存に失敗しました'}</div>${d.replay?'<p class="gm-note">再プレイ中。上記は保護された本編の記録です。</p>':''}<div class="gm-actions">${button('戻る','main')}${button('セーブの引き継ぎ・バックアップ','saveBackup')}${button('進行データを削除して最初から','new',!d.hasSave,'gm-danger')}</div>`);
+    const locale = isEn() ? 'en-US' : 'ja-JP';
+    const fmt=d.savedAt?new Date(d.savedAt).toLocaleString(locale):t('旧形式のため記録なし','No timestamp (legacy save)');
+    const sep = isEn() ? ', ' : '、';
+    const names=keys=>chapters().filter(([id])=>keys.includes(id)).map(([,label])=>label).join(sep)||t('なし','None');
+    show(`<h2>${t('セーブデータ','Save Data')}</h2><div class="gm-line">${t('現在の章：','Current Chapter: ')}${escape(d.chapterName)}</div><div class="gm-line">${t('最終保存：','Last Saved: ')}${escape(fmt)}</div><div class="gm-line">${t('到達済み：','Reached: ')}${escape(names(d.reached))}</div><div class="gm-line">${t('クリア済み：','Completed: ')}${escape(names(d.completed))}</div><div class="gm-line">${t('自動セーブ：','Autosave: ')}${d.healthy?t('有効','Active'):t('保存に失敗しました','Write failed')}</div>${d.replay?`<p class="gm-note">${t('再プレイ中。上記は保護された本編の記録です。','Replay active. Main save above is untouched.')}</p>`:''}<div class="gm-actions">${button(t('戻る','Back'),'main')}${button(t('セーブの引き継ぎ・バックアップ','Backup / Transfer Save'),'saveBackup')}${button(t('進行データを削除して最初から','Erase Progress & Start Over'),'new',!d.hasSave,'gm-danger')}</div>`);
   }
   function chaptersView(){
     const d=data();
-    show(`<h2>章を選ぶ</h2><p>到達済みの章を選んで、もう一度遊べます。遊び終えたら本編の保存地点へ戻れます。</p><div class="gm-actions">${chapters.map(([id,name])=>button(`${name}${d.reached.includes(id)?'　↻ 選んで遊ぶ':'　🔒 未到達'}`,`replay:${id}`,!d.reached.includes(id))).join('')}${button('戻る','main')}</div><p class="gm-note">選んだ章は独立した状態で始まります。本編の所持品・進行状況・セーブデータは変更されません。</p>`);
+    show(`<h2>${t('章を選ぶ','Chapters')}</h2><p>${t('到達済みの章を選んで、もう一度遊べます。遊び終えたら本編の保存地点へ戻れます。','Replay any chapter you have reached. You can return to your main save afterward.')}</p><div class="gm-actions">${chapters().map(([id,name])=>button(`${name}${d.reached.includes(id)?t('　↻ 選んで遊ぶ','  ↻ Replay'):t('　🔒 未到達','  🔒 Locked')}`,`replay:${id}`,!d.reached.includes(id))).join('')}${button(t('戻る','Back'),'main')}</div><p class="gm-note">${t('選んだ章は独立した状態で始まります。本編の所持品・進行状況・セーブデータは変更されません。','Replayed chapters run independently. Main inventory, progress, and saves remain untouched.')}</p>`);
   }
   function confirmReplay(id){
     if(!data().reached.includes(id))return;
-    const name=chapters.find(([k])=>k===id)?.[1];
-    show(`<h2>${escape(name)}</h2><p>この章を最初から再プレイしますか？　本編のセーブデータは変更されません。</p><div class="gm-actions">${button('キャンセル','chapters')}${button('この章を最初から再プレイ',`doReplay:${id}`,false,'gm-primary')}</div>`);
+    const name=chapters().find(([k])=>k===id)?.[1];
+    show(`<h2>${escape(name)}</h2><p>${t('この章を最初から再プレイしますか？　本編のセーブデータは変更されません。','Replay this chapter from the start? Your main save will not be modified.')}</p><div class="gm-actions">${button(t('キャンセル','Cancel'),'chapters')}${button(t('この章を最初から再プレイ','Start Chapter Replay'),`doReplay:${id}`,false,'gm-primary')}</div>`);
   }
   function settingRow(label,key,type,values){
-    const s=game().readSettings(),v=s[key];
+    const s=game().readSettings(),v=key==='lang'?(window.gameI18n?.getLang?.()||'ja'):s[key];
     if(type==='check')return `<label class="gm-row"><span>${escape(label)}</span><input type="checkbox" data-setting="${key}" ${v?'checked':''}></label>`;
     if(type==='range')return `<label class="gm-row"><span>${escape(label)} <output>${v}%</output></span><input type="range" min="0" max="100" step="5" data-setting="${key}" value="${Number(v)}"></label>`;
     return `<label class="gm-row"><span>${escape(label)}</span><select data-setting="${key}">${values.map(([k,text])=>`<option value="${k}" ${String(v)===String(k)?'selected':''}>${escape(text)}</option>`).join('')}</select></label>`;
   }
   function settingsView(){
-    show(`<h2>設定</h2><div class="gm-meta">サウンド</div>${settingRow('マスター音量','master','range')}${settingRow('BGM音量','bgm','range')}${settingRow('効果音','effects','range')}${settingRow('環境音','ambient','range')}${settingRow('BGMミュート','bgmMute','check')}${settingRow('すべてミュート','mute','check')}<p class="gm-note">各章の専用BGMと控えめな船内環境音を再生します。</p><div class="gm-meta">文字表示</div>${settingRow('文字送り速度','textSpeed','select',[[18,'速い'],[34,'標準'],[65,'ゆっくり']])}${settingRow('文字をすぐ表示','instantText','check')}${settingRow('会話送り','advance','select',[['click','クリック・タップ＋キーボード'],['tap','クリック・タップ']])}<div class="gm-meta">演出</div>${settingRow('短縮演出','shortEffects','check')}${settingRow('動きを減らす','reduceMotion','check')}<div class="gm-meta">探索</div>${settingRow('スキャン表示','scan','check')}${settingRow('操作説明の表示','help','check')}<p class="gm-note">ズーム：ホイール／ピンチで拡大、ドラッグで移動。「表示リセット」で元に戻せます。</p><div class="gm-actions">${button('戻る','main')}</div>`);
+    show(`<h2>${t('設定','Settings')}</h2><div class="gm-meta">${t('言語 / LANGUAGE','LANGUAGE')}</div>${settingRow(t('表示言語','Language'),'lang','select',[['ja','日本語'],['en','English']])}<div class="gm-meta">${t('サウンド','Audio')}</div>${settingRow(t('マスター音量','Master Volume'),'master','range')}${settingRow(t('BGM音量','BGM Volume'),'bgm','range')}${settingRow(t('効果音','Sound Effects'),'effects','range')}${settingRow(t('環境音','Ambient'),'ambient','range')}${settingRow(t('BGMミュート','Mute BGM'),'bgmMute','check')}${settingRow(t('すべてミュート','Mute All'),'mute','check')}<p class="gm-note">${t('各章の専用BGMと控えめな船内環境音を再生します。','Plays chapter BGM and subtle shipboard ambient audio.')}</p><div class="gm-meta">${t('文字表示','Text')}</div>${settingRow(t('文字送り速度','Text Speed'),'textSpeed','select',[[18,t('速い','Fast')],[34,t('標準','Normal')],[65,t('ゆっくり','Slow')]])}${settingRow(t('文字をすぐ表示','Instant Text'),'instantText','check')}${settingRow(t('会話送り','Advance Dialogue'),'advance','select',[['click',t('クリック・タップ＋キーボード','Click / Tap + Keyboard')],['tap',t('クリック・タップ','Click / Tap Only')]])}<div class="gm-meta">${t('演出','Visual Effects')}</div>${settingRow(t('短縮演出','Short Transitions'),'shortEffects','check')}${settingRow(t('動きを減らす','Reduce Motion'),'reduceMotion','check')}<div class="gm-meta">${t('探索','Exploration')}</div>${settingRow(t('スキャン表示','Scanner Button'),'scan','check')}${settingRow(t('操作説明の表示','Show Controls Help'),'help','check')}<p class="gm-note">${t('ズーム：ホイール／ピンチで拡大、ドラッグで移動。「表示リセット」で元に戻せます。','Zoom with scroll wheel or pinch; drag to pan. Use "Reset View" to restore.')}</p><div class="gm-actions">${button(t('戻る','Back'),'main')}</div>`);
     body.querySelectorAll('[data-setting]').forEach(el=>el.addEventListener('change',()=>{
       const key=el.dataset.setting;
+      if(key==='lang'){switchLanguage(el.value);return;}
       const value=el.type==='checkbox'?el.checked:el.type==='range'||key==='textSpeed'?Number(el.value):el.value;
-      if(!game().updateSettings({[key]:value}))return toast('設定を保存できませんでした。');
+      if(!game().updateSettings({[key]:value}))return toast(t('設定を保存できませんでした。','Could not save settings.'));
       applySettings();
       if(el.type==='range')el.closest('label').querySelector('output').textContent=el.value+'%';
     }));
@@ -180,15 +202,15 @@
     const name=e.target.closest('button[data-action]')?.dataset.action;
     if(!name)return;
     if(name.startsWith('replay:'))return confirmReplay(name.split(':')[1]);
-    if(name.startsWith('doReplay:')){if(!game().beginReplay(name.split(':')[1]))toast('再プレイを開始できませんでした。');return;}
-    switch(name){case 'main':main();break;case 'close':close();break;case 'toggleFullscreen':requestToggleFullscreen();break;case 'confirmUpdate':confirmUpdate();break;case 'doApplyUpdate':requestApplyUpdate();break;case 'continue':location.reload();break;case 'new':confirmNew();break;
-      case 'doNew':if(!game().beginFromStart())toast('初期化できませんでした。保存領域をご確認ください。');break;
+    if(name.startsWith('doReplay:')){if(!game().beginReplay(name.split(':')[1]))toast(t('再プレイを開始できませんでした。','Could not start chapter replay.'));return;}
+    switch(name){case 'main':main();break;case 'close':close();break;case 'toggleFullscreen':requestToggleFullscreen();break;case 'toggleLang':switchLanguage(isEn()?'ja':'en');break;case 'confirmUpdate':confirmUpdate();break;case 'doApplyUpdate':requestApplyUpdate();break;case 'continue':location.reload();break;case 'new':confirmNew();break;
+      case 'doNew':if(!game().beginFromStart())toast(t('初期化できませんでした。保存領域をご確認ください。','Could not reset save data. Check browser storage.'));break;
       case 'chapters':chaptersView();break;case 'save':saveInfo();break;case 'saveBackup':saveBackupView();break;case 'settings':settingsView();break;
       case 'copyBackup':{
         const box=body.querySelector('#gmSaveCode');
         const text=box?box.value:buildSaveBackupJson();
-        if(navigator.clipboard?.writeText){navigator.clipboard.writeText(text).then(()=>toast('バックアップデータをコピーしました。'),()=>{box?.select();toast('テキストを選択しました。手動でコピーしてください。');});}
-        else{box?.select();toast('テキストを選択しました。手動でコピーしてください。');}
+        if(navigator.clipboard?.writeText){navigator.clipboard.writeText(text).then(()=>toast(t('バックアップデータをコピーしました。','Backup copied to clipboard.')),()=>{box?.select();toast(t('テキストを選択しました。手動でコピーしてください。','Text selected. Copy it manually.'));});}
+        else{box?.select();toast(t('テキストを選択しました。手動でコピーしてください。','Text selected. Copy it manually.'));}
         break;
       }
       case 'downloadBackup':{
@@ -198,15 +220,15 @@
           const a=document.createElement('a');a.href=url;a.download='orbital-salvage-save.json';
           document.body.append(a);a.click();a.remove();
           setTimeout(()=>URL.revokeObjectURL(url),1000);
-          toast('バックアップファイルを保存しました。');
-        }catch(_){toast('ファイルの保存に失敗しました。コピー機能をお試しください。');}
+          toast(t('バックアップファイルを保存しました。','Backup file downloaded.'));
+        }catch(_){toast(t('ファイルの保存に失敗しました。コピー機能をお試しください。','Download failed. Try copying the backup text instead.'));}
         break;
       }
       case 'importBackup':{
         const box=body.querySelector('#gmSaveCode');
         const res=restoreSaveBackupJson(box?.value);
         if(!res.ok){toast(res.error);break;}
-        toast('セーブデータを復元しました。再読み込みします…');
+        toast(t('セーブデータを復元しました。再読み込みします…','Save data restored. Reloading…'));
         setTimeout(()=>location.reload(),600);
         break;
       }
@@ -219,6 +241,6 @@
     if(e.key==='Escape'&&!shade.hidden){e.stopImmediatePropagation();e.preventDefault();close();}
     if(e.key==='Escape'&&shade.hidden){e.stopImmediatePropagation();main();}
   },true);
-  window.gameMenu={open:main,openStartConfirm:confirmNew,saveError:()=>toast('自動セーブに失敗しました。保存領域をご確認ください。')};
+  window.gameMenu={open:main,openStartConfirm:confirmNew,saveError:()=>toast(t('自動セーブに失敗しました。保存領域をご確認ください。','Autosave failed. Please check browser storage.'))};
   applySettings();
 })();

@@ -128,7 +128,34 @@
     const toastText = doc.getElementById('fullscreen-toast-text');
     const toastClose = doc.getElementById('fullscreen-toast-close');
     const orientPrompt = doc.getElementById('orientation-prompt');
+    const orientTitle = doc.getElementById('orientation-title');
+    const orientDesc = doc.getElementById('orientation-desc');
     const orientDismiss = doc.getElementById('orientation-dismiss');
+    const t = (ja, en) => (win.gameI18n?.t ? win.gameI18n.t(ja, en) : ja);
+
+    function applyShellLang() {
+      const appName = t('回収屋エステバン', 'Salvager Esteban');
+      if (viewport) viewport.setAttribute('aria-label', appName);
+      if (frame) frame.title = appName;
+      if (toastClose) toastClose.setAttribute('aria-label', t('通知を閉じる', 'Dismiss notice'));
+      if (orientPrompt) orientPrompt.setAttribute('aria-label', t('横画面でのプレイを推奨', 'Landscape mode recommended'));
+      if (orientTitle) orientTitle.textContent = t('端末を横向きにしてください', 'Rotate to Landscape');
+      if (orientDesc) {
+        orientDesc.textContent = t(
+          'このゲームは横画面プレイに最適化されています。端末を横向きにすると、探索画面や文字が大きく見やすく表示されます。',
+          'This game is built for landscape view. Rotate your device for a larger, clearer display.'
+        );
+      }
+      if (orientDismiss) orientDismiss.textContent = t('このまま続ける', 'Continue Anyway');
+      if (tools) tools.setAttribute('aria-label', t('画面全体の拡大縮小', 'Screen zoom controls'));
+      const minusBtnEl = doc.getElementById('canvas-minus');
+      const plusBtnEl = doc.getElementById('canvas-plus');
+      const resetBtnEl = doc.getElementById('canvas-reset');
+      if (minusBtnEl) minusBtnEl.setAttribute('aria-label', t('画面全体を縮小', 'Zoom out'));
+      if (plusBtnEl) plusBtnEl.setAttribute('aria-label', t('画面全体を拡大', 'Zoom in'));
+      if (resetBtnEl) resetBtnEl.textContent = t('全体', 'Fit');
+      updateFullscreenButtonVisual();
+    }
 
     let zoom = 1;
     let g = null;
@@ -233,7 +260,7 @@
       fsBtn.setAttribute('aria-pressed', String(fsActive));
       fsBtn.setAttribute(
         'aria-label',
-        fsActive ? '全画面表示を解除' : '全画面表示に切り替え'
+        fsActive ? t('全画面表示を解除', 'Exit fullscreen') : t('全画面表示に切り替え', 'Enter fullscreen')
       );
       if (fsLabel) fsLabel.textContent = fsActive ? 'EXIT FULLSCREEN' : 'FULLSCREEN';
       if (fsIcon) fsIcon.innerHTML = fsActive ? ICON_EXIT : ICON_ENTER;
@@ -326,12 +353,18 @@
         if (!isFullscreenSupported(doc)) {
           if (isIosDevice(win)) {
             showToast(
-              'iPhone / iPad の Safari では、共有ボタン →「ホーム画面に追加」から起動するとアドレスバーなしの大画面でプレイできます。このまま通常表示でもプレイできます。',
+              t(
+                'iPhone / iPad の Safari では、共有ボタン →「ホーム画面に追加」から起動するとアドレスバーなしの大画面でプレイできます。このまま通常表示でもプレイできます。',
+                'On iPhone/iPad Safari, tap Share → "Add to Home Screen" to launch full screen without the address bar. You can also keep playing here.'
+              ),
               8000
             );
           } else {
             showToast(
-              'お使いのブラウザーまたは表示環境では全画面表示を利用できません。このまま通常表示でプレイできます。'
+              t(
+                'お使いのブラウザーまたは表示環境では全画面表示を利用できません。このまま通常表示でプレイできます。',
+                'Fullscreen is not available in this browser or view. You can continue playing normally.'
+              )
             );
           }
           return;
@@ -343,7 +376,10 @@
           target.mozRequestFullScreen ||
           target.msRequestFullscreen;
         if (!enter) {
-          showToast('全画面表示を開始できませんでした。このまま通常表示でプレイできます。');
+          showToast(t(
+            '全画面表示を開始できませんでした。このまま通常表示でプレイできます。',
+            'Could not enter fullscreen. You can continue playing normally.'
+          ));
           return;
         }
         try {
@@ -354,11 +390,17 @@
       } catch (_err) {
         if (isIosDevice(win)) {
           showToast(
-            '全画面表示に切り替えられませんでした。ホーム画面に追加して起動すると大画面でプレイできます。'
+            t(
+              '全画面表示に切り替えられませんでした。ホーム画面に追加して起動すると大画面でプレイできます。',
+              'Could not switch to fullscreen. Add to Home Screen for a full-screen view.'
+            )
           );
         } else {
           showToast(
-            'このブラウザーまたは埋め込み環境では全画面表示が制限されています。このまま通常表示でプレイできます。'
+            t(
+              'このブラウザーまたは埋め込み環境では全画面表示が制限されています。このまま通常表示でプレイできます。',
+              'Fullscreen is restricted in this browser or embedded view. You can keep playing normally.'
+            )
           );
         }
       } finally {
@@ -562,6 +604,8 @@
       } catch (_) {}
     });
 
+    win.addEventListener('orbital-lang-change', applyShellLang);
+    applyShellLang();
     paint();
     return { paint, toggleFullscreen };
   }
