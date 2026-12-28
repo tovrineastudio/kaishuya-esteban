@@ -6,7 +6,7 @@
   'use strict';
 
   const SETTINGS_KEY = 'orbital-salvage-settings-v1';
-  const VALID = new Set(['ja', 'en']);
+  const VALID = new Set(['ja', 'en', 'es']);
 
   function readStoredLang() {
     try {
@@ -40,7 +40,11 @@
       document.documentElement.dataset.lang = currentLang;
     } catch (_) {}
     try {
-      document.title = currentLang === 'en' ? 'Salvager Esteban' : '回収屋エステバン';
+      document.title = currentLang === 'es'
+        ? 'Esteban el Recuperador'
+        : currentLang === 'en'
+          ? 'Salvager Esteban'
+          : '回収屋エステバン';
     } catch (_) {}
   }
 
@@ -56,6 +60,18 @@
     'ヒーロー': 'Hero',
   };
 
+  const SPEAKER_ES = {
+    'エステバン': 'Esteban',
+    'ナナ': 'Nana',
+    '依頼人': 'Clienta',
+    '男の子': 'Niño',
+    '老婦人': 'Anciana',
+    '効果音': 'SFX',
+    'スキャン': 'Escáner',
+    '調査': 'Inspección',
+    'ヒーロー': 'Héroe',
+  };
+
   function getLang() {
     return currentLang;
   }
@@ -64,13 +80,25 @@
     return currentLang === 'en';
   }
 
-  function t(ja, en) {
-    return currentLang === 'en' ? en : ja;
+  function isEs() {
+    return currentLang === 'es';
+  }
+
+  function isLatin() {
+    return currentLang === 'en' || currentLang === 'es';
+  }
+
+  function t(ja, en, es) {
+    if (currentLang === 'es') return es !== undefined ? es : en;
+    if (currentLang === 'en') return en;
+    return ja;
   }
 
   function speaker(who) {
     if (!who) return '';
-    return currentLang === 'en' ? (SPEAKER_EN[who] || who) : who;
+    if (currentLang === 'es') return SPEAKER_ES[who] || SPEAKER_EN[who] || who;
+    if (currentLang === 'en') return SPEAKER_EN[who] || who;
+    return who;
   }
 
   function speakerRole(who) {
@@ -135,6 +163,8 @@
   window.gameI18n = Object.freeze({
     getLang,
     isEn,
+    isEs,
+    isLatin,
     t,
     speaker,
     speakerRole,

@@ -34,9 +34,9 @@
     main.classList.toggle('exploration-art-origin',desktop);
     moveDialogue(art,body,desktop,origins);
     moveDialogue(dialogue,body,desktop,origins);
-    const t=(ja,en)=>window.gameI18n?.t?window.gameI18n.t(ja,en):ja;
-    disclosure(doc,wrap.querySelector('.flow-camera-toolbar>span,.explore-toolbar>.explore-note,.exploration-camera-help>div>span'), 'exploration-camera-help',t('操作方法','Controls'),desktop);
-    disclosure(doc,wrap.querySelector('.flow-tool-help'),'exploration-tool-help',t('道具の使い方','Item Help'),false);
+    const t=(ja,en,es)=>window.gameI18n?.t?window.gameI18n.t(ja,en,es):ja;
+    disclosure(doc,wrap.querySelector('.flow-camera-toolbar>span,.explore-toolbar>.explore-note,.exploration-camera-help>div>span'), 'exploration-camera-help',t('操作方法','Controls','Control'),desktop);
+    disclosure(doc,wrap.querySelector('.flow-tool-help'),'exploration-tool-help',t('道具の使い方','Item Help','Ayuda'),false);
     let commandRow=body.querySelector('.exploration-command-row');
     if(desktop){
      if(!commandRow){commandRow=doc.createElement('div');commandRow.className='exploration-command-row';body.insertBefore(commandRow,main)}

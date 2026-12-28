@@ -1,26 +1,40 @@
 /* Player-facing chapter labels. Internal stage/save identifiers are deliberately unchanged. */
 (() => {
   const entries = Object.freeze({
-    prologue: Object.freeze({ number: 1, title: '小さな形見', titleEn: 'Small Keepsakes' }),
-    chapter4: Object.freeze({ number: 2, title: '忘れられた居住区', titleEn: 'Forgotten Quarters' }),
-    arcade: Object.freeze({ number: 3, title: '忘れられたヒーロー', titleEn: 'Forgotten Hero' }),
-    freighter: Object.freeze({ number: 4, title: '届けられなかった手紙', titleEn: 'The Undelivered Letter' }),
+    prologue: Object.freeze({ number: 1, title: '小さな形見', titleEn: 'Small Keepsakes', titleEs: 'Pequeños recuerdos' }),
+    chapter4: Object.freeze({ number: 2, title: '忘れられた居住区', titleEn: 'Forgotten Quarters', titleEs: 'Barrio olvidado' }),
+    arcade: Object.freeze({ number: 3, title: '忘れられたヒーロー', titleEn: 'Forgotten Hero', titleEs: 'Héroe olvidado' }),
+    freighter: Object.freeze({ number: 4, title: '届けられなかった手紙', titleEn: 'The Undelivered Letter', titleEs: 'La carta sin entregar' }),
   });
-  const isEn = () => !!window.gameI18n?.isEn?.();
+  const lang = () => window.gameI18n?.getLang?.() || 'ja';
   const number = id => entries[id]?.number;
   const japanese = id => {
-    if (isEn()) return number(id) ? `Chapter ${number(id)}` : id === 'epilogue' ? 'Epilogue' : '';
+    const l = lang();
+    if (l === 'es') return number(id) ? `Capítulo ${number(id)}` : id === 'epilogue' ? 'Epílogo' : '';
+    if (l === 'en') return number(id) ? `Chapter ${number(id)}` : id === 'epilogue' ? 'Epilogue' : '';
     return number(id) ? `第${number(id)}章` : id === 'epilogue' ? 'エピローグ' : '';
   };
-  const english = id => number(id) ? `CHAPTER ${String(number(id)).padStart(2, '0')}` : id === 'epilogue' ? 'EPILOGUE' : '';
-  const title = id => isEn() ? (entries[id]?.titleEn || entries[id]?.title || '') : (entries[id]?.title || '');
-  const name = id => isEn()
-    ? (number(id) ? `Chapter ${number(id)}: ${title(id)}` : id === 'epilogue' ? 'Epilogue' : '')
-    : `${japanese(id)}「${title(id)}」`;
+  const english = id => {
+    if (lang() === 'es') return number(id) ? `CAPÍTULO ${String(number(id)).padStart(2, '0')}` : id === 'epilogue' ? 'EPÍLOGO' : '';
+    return number(id) ? `CHAPTER ${String(number(id)).padStart(2, '0')}` : id === 'epilogue' ? 'EPILOGUE' : '';
+  };
+  const title = id => {
+    const l = lang();
+    if (l === 'es') return entries[id]?.titleEs || entries[id]?.titleEn || entries[id]?.title || '';
+    if (l === 'en') return entries[id]?.titleEn || entries[id]?.title || '';
+    return entries[id]?.title || '';
+  };
+  const name = id => {
+    const l = lang();
+    if (l === 'es') return number(id) ? `Cap. ${number(id)}: ${title(id)}` : id === 'epilogue' ? 'Epílogo' : '';
+    if (l === 'en') return number(id) ? `Chapter ${number(id)}: ${title(id)}` : id === 'epilogue' ? 'Epilogue' : '';
+    return `${japanese(id)}「${title(id)}」`;
+  };
   // Convert only presentation strings, never internal scene IDs, storage keys, or branching logic.
   const sceneLabel = label => String(label || '')
     .replace(/CHAPTER 04\b/g, english('chapter4'))
     .replace(/CHAPTER 05\b/g, english('arcade'))
-    .replace(/CHAPTER 06\b/g, english('freighter'));
+    .replace(/CHAPTER 06\b/g, english('freighter'))
+    .replace(/\bEPILOGUE\b/g, lang() === 'es' ? 'EPÍLOGO' : 'EPILOGUE');
   window.chapterDisplay = Object.freeze({ entries, number, japanese, english, title, name, sceneLabel });
 })();
