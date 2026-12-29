@@ -1,12 +1,12 @@
-/* Shared JA/EN language controller for Salvager Esteban (回収屋エステバン).
- * Stores `lang: 'ja' | 'en'` inside existing `orbital-salvage-settings-v1`
+/* Shared JA/EN/ES/PT-BR language controller for Salvager Esteban (回収屋エステバン).
+ * Stores `lang: 'ja' | 'en' | 'es' | 'pt-BR'` inside existing `orbital-salvage-settings-v1`
  * without altering save keys, progress data, or internal identifiers.
  */
 (() => {
   'use strict';
 
   const SETTINGS_KEY = 'orbital-salvage-settings-v1';
-  const VALID = new Set(['ja', 'en', 'es']);
+  const VALID = new Set(['ja', 'en', 'es', 'pt-BR']);
 
   function readStoredLang() {
     try {
@@ -40,11 +40,13 @@
       document.documentElement.dataset.lang = currentLang;
     } catch (_) {}
     try {
-      document.title = currentLang === 'es'
-        ? 'Esteban el Recuperador'
-        : currentLang === 'en'
-          ? 'Salvager Esteban'
-          : '回収屋エステバン';
+      document.title = currentLang === 'pt-BR'
+        ? 'Esteban, o Recuperador'
+        : currentLang === 'es'
+          ? 'Esteban el Recuperador'
+          : currentLang === 'en'
+            ? 'Salvager Esteban'
+            : '回収屋エステバン';
     } catch (_) {}
   }
 
@@ -72,6 +74,18 @@
     'ヒーロー': 'Héroe',
   };
 
+  const SPEAKER_PT_BR = {
+    'エステバン': 'Esteban',
+    'ナナ': 'Nana',
+    '依頼人': 'Cliente',
+    '男の子': 'Menino',
+    '老婦人': 'Senhora',
+    '効果音': 'SFX',
+    'スキャン': 'Scanner',
+    '調査': 'Inspeção',
+    'ヒーロー': 'Herói',
+  };
+
   function getLang() {
     return currentLang;
   }
@@ -84,11 +98,16 @@
     return currentLang === 'es';
   }
 
-  function isLatin() {
-    return currentLang === 'en' || currentLang === 'es';
+  function isPtBr() {
+    return currentLang === 'pt-BR';
   }
 
-  function t(ja, en, es) {
+  function isLatin() {
+    return currentLang === 'en' || currentLang === 'es' || currentLang === 'pt-BR';
+  }
+
+  function t(ja, en, es, ptBr) {
+    if (currentLang === 'pt-BR') return ptBr !== undefined ? ptBr : en;
     if (currentLang === 'es') return es !== undefined ? es : en;
     if (currentLang === 'en') return en;
     return ja;
@@ -96,6 +115,7 @@
 
   function speaker(who) {
     if (!who) return '';
+    if (currentLang === 'pt-BR') return SPEAKER_PT_BR[who] || SPEAKER_EN[who] || who;
     if (currentLang === 'es') return SPEAKER_ES[who] || SPEAKER_EN[who] || who;
     if (currentLang === 'en') return SPEAKER_EN[who] || who;
     return who;
@@ -164,6 +184,7 @@
     getLang,
     isEn,
     isEs,
+    isPtBr,
     isLatin,
     t,
     speaker,

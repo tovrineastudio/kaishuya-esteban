@@ -329,7 +329,7 @@
   </style>
   <link rel="stylesheet" href="./exploration-enhancements.css?v=94">
 <link rel="stylesheet" href="./desktop-exploration.css?v=108">
-<link rel="stylesheet" href="./reading-inset.css?v=8">
+<link rel="stylesheet" href="./reading-inset.css?v=9">
 <style>
   html[data-whole-canvas-phone]{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .orbital-title-screen[hidden]{display:none!important}
@@ -507,15 +507,15 @@
     gap:2px;
   }
   .orbital-title-lang button{
-    min-width:52px;
+    min-width:48px;
     min-height:32px;
-    padding:4px 10px;
+    padding:4px 9px;
     border:0;
     border-radius:4px;
     background:transparent;
     color:#b8d4dc;
     font:700 13px/1.2 system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
-    letter-spacing:.06em;
+    letter-spacing:.05em;
     cursor:pointer;
     transition:background-color .15s ease, color .15s ease;
   }
@@ -548,6 +548,7 @@
     <button type="button" data-lang-choice="ja">日本語</button>
     <button type="button" data-lang-choice="en">EN</button>
     <button type="button" data-lang-choice="es">ES</button>
+    <button type="button" data-lang-choice="pt-BR">PT-BR</button>
   </div>
   <div class="orbital-title-card">
     <div class="orbital-title-kicker">ORBITAL EXPLORATION ADVENTURE</div>
@@ -565,75 +566,77 @@
 </div>
 <div id="storyRoot" class="story-root" hidden></div>
 <div class="modal" id="modal" hidden><div class="modalbox" id="modalBody"></div></div>
-<script src="./i18n.js?v=2"></script>
-<script src="./chapter-display.js?v=3"></script>
+<script src="./i18n.js?v=3"></script>
+<script src="./chapter-display.js?v=4"></script>
 <script src="./story-en.js?v=1"></script>
 <script src="./story-es.js?v=1"></script>
-<script src="./flow.js?v=117"></script>
+<script src="./story-pt-br.js?v=1"></script>
+<script src="./flow.js?v=118"></script>
 <script src="./game-sfx.js"></script>
 <script src="./chapter4-bgm.js"></script>
-<script src="./game-menu.js?v=97"></script>
-<script src="./exploration-enhancements.js?v=3"></script>
-<script src="./clue-link-puzzle.js?v=3"></script>
+<script src="./game-menu.js?v=98"></script>
+<script src="./exploration-enhancements.js?v=4"></script>
+<script src="./clue-link-puzzle.js?v=4"></script>
 <script>
   'use strict';
-  const t=(ja,en,es)=>window.gameI18n?.t?window.gameI18n.t(ja,en,es):ja;
+  const t=(ja,en,es,pt)=>window.gameI18n?.t?window.gameI18n.t(ja,en,es,pt):ja;
   const isEn=()=>!!window.gameI18n?.isEn?.();
   const isEs=()=>!!window.gameI18n?.isEs?.();
+  const isPtBr=()=>!!window.gameI18n?.isPtBr?.();
   const isLatin=()=>!!window.gameI18n?.isLatin?.();
   const byId=id=>document.getElementById(id);
   const scene=byId('scene'),modal=byId('modal'),modalBody=byId('modalBody');
 
   if(isLatin()){
-    byId('ch4Brand').textContent=t('回収屋エステバン','SALVAGER ESTEBAN','ESTEBAN EL RECUPERADOR');
-    byId('hintBtn').textContent=t('ヒント','Hints','Pistas');
-    byId('journalBtn').textContent=t('調査記録','Scan Log','Registro');
-    byId('ch4Screenframe').setAttribute('aria-label',t('探索画面','Exploration Screen','Pantalla de exploración'));
-    byId('ch4LocationLabel').textContent=t('LOCATION 02 / 都市衛星 居住リング跡','LOCATION 02 / Residential Ring Ruins','SECTOR 02 / Anillo Residencial');
-    byId('ch4LocationStatus').textContent=t('探索中 · 船外活動','EVA Survey','Reconocimiento EVA');
-    byId('ch4ExploreNote').textContent=t('ホイール・ピンチで拡大 / 拡大中はドラッグで移動','Scroll/Pinch to zoom · Drag to pan','Rueda/pellizco: zoom · Arrastrar: mover');
+    byId('ch4Brand').textContent=t('回収屋エステバン','SALVAGER ESTEBAN','ESTEBAN EL RECUPERADOR','ESTEBAN, O RECUPERADOR');
+    byId('hintBtn').textContent=t('ヒント','Hints','Pistas','Pistas');
+    byId('journalBtn').textContent=t('調査記録','Scan Log','Registro','Registro');
+    byId('ch4Screenframe').setAttribute('aria-label',t('探索画面','Exploration Screen','Pantalla de exploración','Tela de exploração'));
+    byId('ch4LocationLabel').textContent=t('LOCATION 02 / 都市衛星 居住リング跡','LOCATION 02 / Residential Ring Ruins','SECTOR 02 / Anillo Residencial','SETOR 02 / Anel Residencial');
+    byId('ch4LocationStatus').textContent=t('探索中 · 船外活動','EVA Survey','Reconocimiento EVA','Exploração EVA');
+    byId('ch4ExploreNote').textContent=t('ホイール・ピンチで拡大 / 拡大中はドラッグで移動','Scroll/Pinch to zoom · Drag to pan','Rueda/pellizco: zoom · Arrastrar: mover','Roda/pinça: zoom · Arrastar: mover');
     const scanBadge=document.querySelector('.chapter4-scan-mode');
-    if(scanBadge)scanBadge.textContent=t('TRACE CORRELATION / 痕跡照合','TRACE CORRELATION','CORRELACIÓN');
+    if(scanBadge)scanBadge.textContent=t('TRACE CORRELATION / 痕跡照合','TRACE CORRELATION','CORRELACIÓN','CORRELAÇÃO');
     const rv=byId('resetView');
-    rv.textContent=t('表示を戻す','Reset View','Reiniciar');
-    rv.title=t('拡大・移動した表示を初期状態に戻す（等倍では無効）','Reset zoom and pan (disabled at 1x)','Restablecer zoom y encuadre');
-    byId('nanaScanner').textContent=t('スキャン','Scan','Escanear');
-    byId('memoryPuzzleButton').textContent=t('記憶の照合：断片 0/3','Memory Link: 0/3','Memoria: 0/3');
+    rv.textContent=t('表示を戻す','Reset View','Reiniciar','Redefinir');
+    rv.title=t('拡大・移動した表示を初期状態に戻す（等倍では無効）','Reset zoom and pan (disabled at 1x)','Restablecer zoom y encuadre','Redefinir zoom e posição');
+    byId('nanaScanner').textContent=t('スキャン','Scan','Escanear','Escanear');
+    byId('memoryPuzzleButton').textContent=t('記憶の照合：断片 0/3','Memory Link: 0/3','Memoria: 0/3','Memória: 0/3');
     byId('speaker').textContent='Esteban';
-    byId('line').textContent=t('「……居住区の残骸だ。リストの物を探すぞ」','"…Ruins of the residential ring. Let’s sweep the manifest."','"...Ruinas del anillo residencial. Revisemos la lista."');
+    byId('line').textContent=t('「……居住区の残骸だ。リストの物を探すぞ」','"…Ruins of the residential ring. Let’s sweep the manifest."','"...Ruinas del anillo residencial. Revisemos la lista."','"...Ruínas do setor residencial. Vamos conferir a lista."');
     const dn=byId('dialogueNext');
-    dn.title=t('次のセリフへ','Next line','Siguiente línea');
-    dn.setAttribute('aria-label',t('次のセリフへ','Next line','Siguiente línea'));
-    byId('ch4OrderHeading').textContent=t('RECOVERY ORDER / 回収依頼','RECOVERY ORDER','ORDEN DE RECUPERACIÓN');
-    byId('ch4OrderDesc').textContent=t('廃棄された都市衛星の居住区から、生活用品を回収する。','Recover usable household goods from the dead residential ring.','Recupera enseres útiles del anillo residencial abandonado.');
-    byId('returnBtn').textContent=t('帰還する','Return','Volver');
-    byId('ch4CargoHeading').textContent=t('CARGO / 回収袋','CARGO','CARGA');
-    byId('ch4ScanHeading').textContent=t('SCAN LOG / 調査状況','SCAN LOG','REGISTRO');
-    byId('scanLog').textContent=t('気になる物をクリックして調べよう。','Click or tap objects to inspect them.','Haz clic o toca objetos para inspeccionarlos.');
+    dn.title=t('次のセリフへ','Next line','Siguiente línea','Próxima fala');
+    dn.setAttribute('aria-label',t('次のセリフへ','Next line','Siguiente línea','Próxima fala'));
+    byId('ch4OrderHeading').textContent=t('RECOVERY ORDER / 回収依頼','RECOVERY ORDER','ORDEN DE RECUPERACIÓN','ORDEM DE RECUPERAÇÃO');
+    byId('ch4OrderDesc').textContent=t('廃棄された都市衛星の居住区から、生活用品を回収する。','Recover usable household goods from the dead residential ring.','Recupera enseres útiles del anillo residencial abandonado.','Recupere utensílios aproveitáveis do setor residencial abandonado.');
+    byId('returnBtn').textContent=t('帰還する','Return','Volver','Retornar');
+    byId('ch4CargoHeading').textContent=t('CARGO / 回収袋','CARGO','CARGA','CARGA');
+    byId('ch4ScanHeading').textContent=t('SCAN LOG / 調査状況','SCAN LOG','REGISTRO','REGISTRO');
+    byId('scanLog').textContent=t('気になる物をクリックして調べよう。','Click or tap objects to inspect them.','Haz clic o toca objetos para inspeccionarlos.','Clique ou toque nos objetos para inspecioná-los.');
   }
 
   const items=[
-    {id:'locker',name:t('建付けの悪い収納庫','Jammed Storage Unit','Armario atascado'),symbol:'',x:77,y:35,w:15,h:35,rot:'0deg',kind:'zoom',important:true},
-    {id:'cup',name:t('ひびの入ったマグカップ','Cracked Mug','Taza agrietada'),symbol:'',x:12,y:39,w:6,h:12,rot:'-5deg',kind:'story',dialogue:[
-      ['ナナ',t('「ここで、誰かが飲み物を飲んでいたの？」','"…Someone used to drink out of this here?"','"...¿Alguien bebía de esto aquí?"')],
-      ['エステバン',t('「……ああ。大した物じゃねぇがな」','"…Yeah. Nothing special."','"...Sí. Nada del otro mundo."')]
+    {id:'locker',name:t('建付けの悪い収納庫','Jammed Storage Unit','Armario atascado','Armário emperrado'),symbol:'',x:77,y:35,w:15,h:35,rot:'0deg',kind:'zoom',important:true},
+    {id:'cup',name:t('ひびの入ったマグカップ','Cracked Mug','Taza agrietada','Caneca rachada'),symbol:'',x:12,y:39,w:6,h:12,rot:'-5deg',kind:'story',dialogue:[
+      ['ナナ',t('「ここで、誰かが飲み物を飲んでいたの？」','"…Someone used to drink out of this here?"','"...¿Alguien bebía de esto aquí?"','"...Alguém bebia alguma coisa nisso aqui?"')],
+      ['エステバン',t('「……ああ。大した物じゃねぇがな」','"…Yeah. Nothing special."','"...Sí. Nada del otro mundo."','"...É. Nada de especial."')]
     ]},
-    {id:'drawing',name:t('壁の子供の落書き','Wall Scribble','Dibujo en la pared'),symbol:'',x:37,y:22,w:9,h:20,rot:'0deg',kind:'story',dialogue:[
-      ['ナナ',t('「家族の絵……かな」','"A drawing of a family… maybe?"','"Un dibujo de una familia... ¿quizá?"')],
-      ['エステバン',t('「……さあな。余計なこと考えずに手を動かせ」','"…Who knows. Less daydreaming, more work."','"...Quién sabe. Menos soñar y a trabajar."')]
+    {id:'drawing',name:t('壁の子供の落書き','Wall Scribble','Dibujo en la pared','Desenho na parede'),symbol:'',x:37,y:22,w:9,h:20,rot:'0deg',kind:'story',dialogue:[
+      ['ナナ',t('「家族の絵……かな」','"A drawing of a family… maybe?"','"Un dibujo de una familia... ¿quizá?"','"Um desenho de família... talvez?"')],
+      ['エステバン',t('「……さあな。余計なこと考えずに手を動かせ」','"…Who knows. Less daydreaming, more work."','"...Quién sabe. Menos soñar y a trabajar."','"...Sei lá. Menos distração e mais trabalho."')]
     ]},
-    {id:'vase',name:t('欠けた花瓶','Chipped Vase','Jarrón astillado'),symbol:'',x:84,y:81,w:10,h:15,rot:'-12deg',kind:'story',dialogue:[
-      ['ナナ',t('「……これは、何を入れていたの？」','"…What did they keep inside this?"','"...¿Qué guardaban aquí dentro?"')],
-      ['エステバン',t('「花だろうよ。今じゃ欠けた容器だ」','"Flowers, probably. Just a cracked pot now."','"Flores, supongo. Ahora es solo barro roto."')],
-      ['ナナ',t('「……それでも、きれいな模様だね」','"…Still has a pretty pattern."','"...Aun así, tiene un dibujo bonito."')]
+    {id:'vase',name:t('欠けた花瓶','Chipped Vase','Jarrón astillado','Vaso lascado'),symbol:'',x:84,y:81,w:10,h:15,rot:'-12deg',kind:'story',dialogue:[
+      ['ナナ',t('「……これは、何を入れていたの？」','"…What did they keep inside this?"','"...¿Qué guardaban aquí dentro?"','"...O que guardavam aqui dentro?"')],
+      ['エステバン',t('「花だろうよ。今じゃ欠けた容器だ」','"Flowers, probably. Just a cracked pot now."','"Flores, supongo. Ahora es solo barro roto."','"Flores, provavelmente. Agora é só cerâmica lascada."')],
+      ['ナナ',t('「……それでも、きれいな模様だね」','"…Still has a pretty pattern."','"...Aun así, tiene un dibujo bonito."','"...Mesmo assim, o desenho é bonito."')]
     ]},
-    {id:'frame',name:t('割れた写真立て','Cracked Photo Frame','Marco roto'),symbol:'',x:9.7,y:69,w:11,h:20,rot:'-12deg',kind:'flavor',line:t('割れたガラスに、居住区の冷たい光が反射している。','Cold light from the dead ring glints off the cracked glass.','La luz fría del anillo refleja sobre el vidrio roto.')},
-    {id:'dish',name:t('食器の束','Stack of Dishes','Pila de platos'),symbol:'',x:24,y:53,w:13,h:20,rot:'0deg',kind:'collect',line:t('まだ使えそうな食器だ。丁寧に回収する。','Still usable. Pack them carefully.','Todavía sirven. Guárdalos con cuidado.'),cargo:t('食器','Dishes','Platos'),cargoIcon:'◉'},
-    {id:'light',name:t('照明モジュール','Light Module','Módulo de luz'),symbol:'',x:84,y:14,w:10,h:17,rot:'-20deg',kind:'collect',line:t('照明モジュール。壁から外して回収できそうだ。','Light module. Should come clean off the bulkhead.','Módulo de luz. Debería salir limpio del mamparo.'),cargo:t('照明','Light','Luz'),cargoIcon:'✦'},
-    {id:'music',name:t('小型音楽プレイヤー','Portable Music Player','Reproductor musical'),symbol:'',x:47,y:82,w:6,h:10,rot:'-30deg',kind:'flavor',line:t('小型の音楽プレイヤーのようだ。充電は切れている。','A compact music player. Battery’s long dead.','Un reproductor compacto. La batería murió hace mucho.')},
-    {id:'poster',name:t('古い金属容器','Old Metal Container','Envase metálico'),symbol:'',x:39.7,y:76,w:5.5,h:10,rot:'-5deg',kind:'flavor',line:t('古い金属容器。使い込まれた日用品らしい。','A worn metal canister. Everyday household gear.','Un envase metálico gastado. Equipo cotidiano.')},
-    {id:'fabric',name:t('漂う布','Drifting Cloth','Tela flotante'),symbol:'',x:81,y:73,w:16,h:15,rot:'-12deg',kind:'flavor',line:t('薄い布地が破損した家具に絡んでいる。回収対象ではない。','Thin fabric snagged on broken furniture. Not on the list.','Tela fina enredada en muebles rotos. No está en la lista.')},
-    {id:'pipe',name:t('剥き出しの配線','Exposed Wiring','Cables expuestos'),symbol:'',x:67,y:10,w:15,h:15,rot:'12deg',kind:'flavor',line:t('配線が天井から垂れ下がっている。通電しているかは不明だ。','Cables dangling from the ceiling. No telling if they’re live.','Cables colgando del techo. Imposible saber si tienen corriente.')}
+    {id:'frame',name:t('割れた写真立て','Cracked Photo Frame','Marco roto','Porta-retrato quebrado'),symbol:'',x:9.7,y:69,w:11,h:20,rot:'-12deg',kind:'flavor',line:t('割れたガラスに、居住区の冷たい光が反射している。','Cold light from the dead ring glints off the cracked glass.','La luz fría del anillo refleja sobre el vidrio roto.','A luz fria do setor reflete no vidro rachado.')},
+    {id:'dish',name:t('食器の束','Stack of Dishes','Pila de platos','Pilha de louças'),symbol:'',x:24,y:53,w:13,h:20,rot:'0deg',kind:'collect',line:t('まだ使えそうな食器だ。丁寧に回収する。','Still usable. Pack them carefully.','Todavía sirven. Guárdalos con cuidado.','Ainda dá para usar. Vamos guardar com cuidado.'),cargo:t('食器','Dishes','Platos','Louças'),cargoIcon:'◉'},
+    {id:'light',name:t('照明モジュール','Light Module','Módulo de luz','Módulo de luz'),symbol:'',x:84,y:14,w:10,h:17,rot:'-20deg',kind:'collect',line:t('照明モジュール。壁から外して回収できそうだ。','Light module. Should come clean off the bulkhead.','Módulo de luz. Debería salir limpio del mamparo.','Módulo de luz. Dá para soltar direto da parede.'),cargo:t('照明','Light','Luz','Luz'),cargoIcon:'✦'},
+    {id:'music',name:t('小型音楽プレイヤー','Portable Music Player','Reproductor musical','Reprodutor musical'),symbol:'',x:47,y:82,w:6,h:10,rot:'-30deg',kind:'flavor',line:t('小型の音楽プレイヤーのようだ。充電は切れている。','A compact music player. Battery’s long dead.','Un reproductor compacto. La batería murió hace mucho.','Um reprodutor portátil. A bateria acabou faz tempo.')},
+    {id:'poster',name:t('古い金属容器','Old Metal Container','Envase metálico','Recipiente metálico'),symbol:'',x:39.7,y:76,w:5.5,h:10,rot:'-5deg',kind:'flavor',line:t('古い金属容器。使い込まれた日用品らしい。','A worn metal canister. Everyday household gear.','Un envase metálico gastado. Equipo cotidiano.','Um recipiente de metal gasto. Utensílio do dia a dia.')},
+    {id:'fabric',name:t('漂う布','Drifting Cloth','Tela flotante','Tecido flutuante'),symbol:'',x:81,y:73,w:16,h:15,rot:'-12deg',kind:'flavor',line:t('薄い布地が破損した家具に絡んでいる。回収対象ではない。','Thin fabric snagged on broken furniture. Not on the list.','Tela fina enredada en muebles rotos. No está en la lista.','Tecido fino preso nos móveis quebrados. Não está na lista.')},
+    {id:'pipe',name:t('剥き出しの配線','Exposed Wiring','Cables expuestos','Fios expostos'),symbol:'',x:67,y:10,w:15,h:15,rot:'12deg',kind:'flavor',line:t('配線が天井から垂れ下がっている。通電しているかは不明だ。','Cables dangling from the ceiling. No telling if they’re live.','Cables colgando del techo. Imposible saber si tienen corriente.','Fios pendurados no teto. Não dá para saber se ainda têm corrente.')}
   ];
   const seen=new Set(),collected=new Set(),memoryClues=new Set();let doorOpened=false,teddyFound=false,hintStage=0,finished=false,missionNotified=false,memorySolved=false,memoryHintLevel=0;
   let memoryDraft={mirror:false,order:['','','']};
@@ -649,7 +652,7 @@
     const portrait=byId('speakerIcon');
     portrait.className='portrait'+(role==='nana'?' nana':role==='esteban'?'':' neutral');
     portrait.textContent='';
-    portrait.setAttribute('aria-label',isCharacter?t(label+'の顔絵',label+' portrait','Retrato de '+label):t('スキャン情報','Scan info','Información de escaneo'));
+    portrait.setAttribute('aria-label',isCharacter?t(label+'の顔絵',label+' portrait','Retrato de '+label,'Retrato de '+label):t('スキャン情報','Scan info','Información de escaneo','Informações do scanner'));
     byId('line').textContent=message;
     byId('dialogueNext').hidden=speechQueue.length===0;
   }
@@ -659,20 +662,22 @@
   const itemImages={dish:'item-dishes.webp',light:'item-light.webp',teddy:'item-teddy.webp'};
   function update(){
     const count=collected.size;
-    byId('goalText').textContent=t(`回収 ${count} / 3`,`Recovered ${count} / 3`,`Recogido ${count} / 3`);
+    byId('goalText').textContent=t(`回収 ${count} / 3`,`Recovered ${count} / 3`,`Recogido ${count} / 3`,`Coletado ${count} / 3`);
     byId('progressBar').style.width=`${count/3*100}%`;
     byId('returnBtn').disabled=count<3;
     byId('inventory').innerHTML=[...collected].map(id=>{
       let it=items.find(x=>x.id===id);
-      const name=it?it.cargo:t('熊のぬいぐるみ','Teddy Bear','Osito de peluche');
-      const shortName=it?it.cargo:t('ぬいぐるみ','Teddy','Osito');
+      const name=it?it.cargo:t('熊のぬいぐるみ','Teddy Bear','Osito de peluche','Ursinho de pelúcia');
+      const shortName=it?it.cargo:t('ぬいぐるみ','Teddy','Osito','Ursinho');
       return `<div class="slot" title="${name}"><img src="./${itemImages[id]}" alt="${name}"><small>${shortName}</small></div>`;
     }).join('')+Array.from({length:3-count},()=>'<div class="slot">＋</div>').join('');
-    byId('scanLog').innerHTML=isEs()
-      ?`Inspeccionados: ${seen.size} / ${items.length}<br>Recogidos: ${count}<br>${teddyFound?'Osito de peluche hallado':'Puede haber algo dentro del armario'}`
-      :isEn()
-        ?`Inspected: ${seen.size} / ${items.length}<br>Recovered: ${count}<br>${teddyFound?'Teddy bear found':'Something may be inside the storage unit'}`
-        :`調査した箇所：${seen.size} / ${items.length}<br>回収した物：${count}点<br>${teddyFound?'熊のぬいぐるみを発見済み':'収納の奥にも何かありそうだ'}`;
+    byId('scanLog').innerHTML=isPtBr()
+      ?`Inspecionados: ${seen.size} / ${items.length}<br>Coletados: ${count}<br>${teddyFound?'Ursinho de pelúcia encontrado':'Pode haver algo dentro do armário'}`
+      :isEs()
+        ?`Inspeccionados: ${seen.size} / ${items.length}<br>Recogidos: ${count}<br>${teddyFound?'Osito de peluche hallado':'Puede haber algo dentro del armario'}`
+        :isEn()
+          ?`Inspected: ${seen.size} / ${items.length}<br>Recovered: ${count}<br>${teddyFound?'Teddy bear found':'Something may be inside the storage unit'}`
+          :`調査した箇所：${seen.size} / ${items.length}<br>回収した物：${count}点<br>${teddyFound?'熊のぬいぐるみを発見済み':'収納の奥にも何かありそうだ'}`;
     document.querySelectorAll('.hotspot').forEach(el=>{
       el.classList.toggle('seen',seen.has(el.dataset.id));
       el.classList.toggle('recovered',collected.has(el.dataset.id));
@@ -687,7 +692,7 @@
     const toast=document.createElement('div');
     toast.className='ch4-mission-notice';
     toast.setAttribute('role','status');
-    toast.innerHTML=`<strong>RECOVERY COMPLETE</strong><span>${t('回収確認 3 / 3 — 帰還できます','Verified 3 / 3 — Ready to return','Verificado 3 / 3 — Listo para volver')}</span>`;
+    toast.innerHTML=`<strong>RECOVERY COMPLETE</strong><span>${t('回収確認 3 / 3 — 帰還できます','Verified 3 / 3 — Ready to return','Verificado 3 / 3 — Listo para volver','Confirmado 3 / 3 — Pronto para retornar')}</span>`;
     byId('gameApp').append(toast);
     byId('goalText').classList.add('recovery-flash');
     setTimeout(()=>{toast.remove();byId('goalText').classList.remove('recovery-flash');},1700);
@@ -700,7 +705,7 @@
     memoryPuzzle?.update();
     const note=document.createElement('div');
     note.className='memory-observation';
-    note.textContent=`MEMORY TRACE ${memoryClues.size}/3${memoryClues.size===3?t(' / 照合可能',' / Ready to Link',' / Listo para enlazar'):''}`;
+    note.textContent=`MEMORY TRACE ${memoryClues.size}/3${memoryClues.size===3?t(' / 照合可能',' / Ready to Link',' / Listo para enlazar',' / Pronto para vincular'):''}`;
     byId('exploreViewport').append(note);
     setTimeout(()=>note.remove(),1500);
     saveChapterFour();
@@ -717,25 +722,25 @@
     if(item.kind==='story'){converse(item.dialogue);return;}
     if(item.kind==='flavor'){say('調査',item.line);return;}
     if(item.kind==='collect'){
-      if(collected.has(item.id)){say('調査',t('これはもう回収した。','Already recovered.','Ya está recogido.'));return;}
-      show(`<div class="eyebrow">${t('SALVAGE / 調査','SALVAGE','RECUPERACIÓN')}</div><h3>${item.name}</h3><img class="pickup-image" src="./${itemImages[item.id]}" alt="${item.name}"><p>${item.line}</p><div class="modalactions"><button class="btn" data-close>${t('戻る','Back','Volver')}</button><button class="btn primary" id="collectBtn">${t('回収する','Recover','Recoger')}</button></div>`);
+      if(collected.has(item.id)){say('調査',t('これはもう回収した。','Already recovered.','Ya está recogido.','Isso já foi coletado.'));return;}
+      show(`<div class="eyebrow">${t('SALVAGE / 調査','SALVAGE','RECUPERACIÓN','RECUPERAÇÃO')}</div><h3>${item.name}</h3><img class="pickup-image" src="./${itemImages[item.id]}" alt="${item.name}"><p>${item.line}</p><div class="modalactions"><button class="btn" data-close>${t('戻る','Back','Volver','Voltar')}</button><button class="btn primary" id="collectBtn">${t('回収する','Recover','Recoger','Coletar')}</button></div>`);
       modalBody.querySelector('[data-close]').onclick=close;
       byId('collectBtn').onclick=()=>{
         collected.add(item.id);
         close();
-        say('エステバン',t(`「${item.cargo}、確保。次だ」`,`"${item.cargo} secured. Keep moving."`,`"${item.cargo}, asegurado. Seguimos."`));
+        say('エステバン',t(`「${item.cargo}、確保。次だ」`,`"${item.cargo} secured. Keep moving."`,`"${item.cargo}, asegurado. Seguimos."`,`"${item.cargo}, garantido. Próximo."`));
         update();checkChapterFourComplete();saveChapterFour();
       };
     }
   }
   function openLocker(){
     const hasTeddy=collected.has('teddy');
-    show(`<div class="eyebrow">${t('DETAIL SCAN / 詳細調査','DETAIL SCAN','DETALLE')}</div><h3>${t('建付けの悪い収納庫','Jammed Storage Unit','Armario atascado')}</h3><p id="zoomNarration">${doorOpened?(hasTeddy?t('ぬいぐるみは回収済みだ。収納庫には古い衣類や生活用品が残っている。','The bear’s already packed. Only old clothes and household scraps left inside.','El osito ya está guardado. Solo quedan ropa vieja y restos cotidianos.'):t('引き戸が開いた。棚の奥に何か見える。','The sliding door gave way. Something’s tucked in the back of the shelf.','La puerta corrediza cedió. Hay algo al fondo del estante.')):t('引き戸が歪み、レールに引っかかっている。黒い取っ手を引いてみよう。','The sliding door is warped and jammed in its track. Try pulling the black handle.','La puerta está doblada y trabada en el riel. Prueba tirar de la manija negra.')}</p><div class="zoom ${doorOpened?'opened':''}${hasTeddy?' teddy-recovered':''}">${doorOpened?(hasTeddy?'':`<button class="teddy-hotspot" id="teddyTarget" aria-label="${t('棚の熊のぬいぐるみを調べる','Inspect the teddy bear on the shelf','Inspeccionar el osito en el estante')}" title="${t('熊のぬいぐるみ','Teddy Bear','Osito de peluche')}"></button>`):`<button class="door-handle" id="doorHandle" aria-label="${t('引き戸の取っ手を調べる','Pull the door handle','Tirar de la manija')}" title="${t('取っ手','Handle','Manija')}"></button>`}</div><p class="zoomcaption">${hasTeddy?t('この棚のぬいぐるみは回収済みだ。','Already recovered the bear from this shelf.','Ya recogiste el osito de este estante.'):doorOpened?t('棚の奥のぬいぐるみを調べよう。','Inspect the teddy bear at the back of the shelf.','Inspecciona el osito al fondo del estante.'):t('黒い取っ手、または下の操作ボタンから調べられます。','Pull the black handle, or use the button below.','Tira de la manija negra o usa el botón de abajo.')}</p><div class="modalactions"><button class="btn" data-close>${t('探索画面へ','Back to Survey','Volver')}</button>${doorOpened?'':`<button class="btn primary" id="openDoor">${t('引き戸をこじ開ける','Pry Door Open','Forzar puerta')}</button>`}</div>`);
+    show(`<div class="eyebrow">${t('DETAIL SCAN / 詳細調査','DETAIL SCAN','DETALLE','DETALHE')}</div><h3>${t('建付けの悪い収納庫','Jammed Storage Unit','Armario atascado','Armário emperrado')}</h3><p id="zoomNarration">${doorOpened?(hasTeddy?t('ぬいぐるみは回収済みだ。収納庫には古い衣類や生活用品が残っている。','The bear’s already packed. Only old clothes and household scraps left inside.','El osito ya está guardado. Solo quedan ropa vieja y restos cotidianos.','O ursinho já está guardado. Só sobraram roupas velhas e itens comuns.'):t('引き戸が開いた。棚の奥に何か見える。','The sliding door gave way. Something’s tucked in the back of the shelf.','La puerta corrediza cedió. Hay algo al fondo del estante.','A porta de correr abriu. Há alguma coisa no fundo da prateleira.')):t('引き戸が歪み、レールに引っかかっている。黒い取っ手を引いてみよう。','The sliding door is warped and jammed in its track. Try pulling the black handle.','La puerta está doblada y trabada en el riel. Prueba tirar de la manija negra.','A porta está empenada e presa no trilho. Tente puxar a alça preta.')}</p><div class="zoom ${doorOpened?'opened':''}${hasTeddy?' teddy-recovered':''}">${doorOpened?(hasTeddy?'':`<button class="teddy-hotspot" id="teddyTarget" aria-label="${t('棚の熊のぬいぐるみを調べる','Inspect the teddy bear on the shelf','Inspeccionar el osito en el estante','Inspecionar o ursinho na prateleira')}" title="${t('熊のぬいぐるみ','Teddy Bear','Osito de peluche','Ursinho de pelúcia')}"></button>`):`<button class="door-handle" id="doorHandle" aria-label="${t('引き戸の取っ手を調べる','Pull the door handle','Tirar de la manija','Puxar a alça da porta')}" title="${t('取っ手','Handle','Manija','Alça')}"></button>`}</div><p class="zoomcaption">${hasTeddy?t('この棚のぬいぐるみは回収済みだ。','Already recovered the bear from this shelf.','Ya recogiste el osito de este estante.','O ursinho desta prateleira já foi coletado.'):doorOpened?t('棚の奥のぬいぐるみを調べよう。','Inspect the teddy bear at the back of the shelf.','Inspecciona el osito al fondo del estante.','Inspecione o ursinho no fundo da prateleira.'):t('黒い取っ手、または下の操作ボタンから調べられます。','Pull the black handle, or use the button below.','Tira de la manija negra o usa el botón de abajo.','Puxe a alça preta ou use o botão abaixo.')}</p><div class="modalactions"><button class="btn" data-close>${t('探索画面へ','Back to Survey','Volver','Voltar')}</button>${doorOpened?'':`<button class="btn primary" id="openDoor">${t('引き戸をこじ開ける','Pry Door Open','Forzar puerta','Forçar porta')}</button>`}</div>`);
     modalBody.querySelector('[data-close]').onclick=close;
     if(!doorOpened){
       const open=()=>{
         doorOpened=true;saveChapterFour();
-        say('エステバン',t('「……レールが歪んでやがる。……よし、開いたぞ。奥を見ろ」','"…Track’s bent to hell. …There. Open. Look inside."','"...El riel está doblado. ...Listo, abrió. Mira adentro."'));
+        say('エステバン',t('「……レールが歪んでやがる。……よし、開いたぞ。奥を見ろ」','"…Track’s bent to hell. …There. Open. Look inside."','"...El riel está doblado. ...Listo, abrió. Mira adentro."','"...O trilho está torto. ...Pronto, abriu. Dá uma olhada lá dentro."'));
         openLocker();
       };
       byId('openDoor').onclick=open;byId('doorHandle').onclick=open;
@@ -745,13 +750,13 @@
   }
   function inspectTeddy(){
     teddyFound=true;saveChapterFour();
-    show(`<div class="event-stage"><img src="./event-nana-teddy.webp" alt="${t('ナナが片目のない熊のぬいぐるみを両手に持ち、見つめている','Nana holds a one-eyed teddy bear carefully in both hands','Nana sostiene con cuidado un osito de peluche tuerto con ambas manos')}"></div><section class="event-caption"><div class="eyebrow">${t('DISCOVERY / 発見','DISCOVERY','HALLAZGO')}</div><h3>${t('片目のない熊のぬいぐるみ','One-Eyed Teddy Bear','Osito de peluche sin un ojo')}</h3><div class="event-subtitle"><strong>${t('ナナ','Nana','Nana')}</strong>${t('「……可愛い、対象。」','"…Cute… object."','"...Objeto... tierno."')}</div><p>${t('片方の目が取れ、綿が少し覗いている。ナナは壊れ物を扱うように、そっと手を伸ばす。','One button eye is missing, stuffing peeking through the seam. Nana reaches out as if it might break.','Le falta un ojo de botón y asoma algo de relleno. Nana acerca la mano como si pudiera romperse.')}</p><div class="modalactions"><button class="btn" id="teddyBack">${t('戻る','Back','Volver')}</button><button class="btn primary" id="teddyCollect">${t('丁寧に回収する','Recover Carefully','Recoger con cuidado')}</button></div></section>`,'event');
+    show(`<div class="event-stage"><img src="./event-nana-teddy.webp" alt="${t('ナナが片目のない熊のぬいぐるみを両手に持ち、見つめている','Nana holds a one-eyed teddy bear carefully in both hands','Nana sostiene con cuidado un osito de peluche tuerto con ambas manos','Nana segura com cuidado um ursinho de pelúcia sem um olho com as duas mãos')}"></div><section class="event-caption"><div class="eyebrow">${t('DISCOVERY / 発見','DISCOVERY','HALLAZGO','DESCOBERTA')}</div><h3>${t('片目のない熊のぬいぐるみ','One-Eyed Teddy Bear','Osito de peluche sin un ojo','Ursinho de pelúcia sem um olho')}</h3><div class="event-subtitle"><strong>${t('ナナ','Nana','Nana','Nana')}</strong>${t('「……可愛い、対象。」','"…Cute… object."','"...Objeto... tierno."','"...Objeto... fofo."')}</div><p>${t('片方の目が取れ、綿が少し覗いている。ナナは壊れ物を扱うように、そっと手を伸ばす。','One button eye is missing, stuffing peeking through the seam. Nana reaches out as if it might break.','Le falta un ojo de botón y asoma algo de relleno. Nana acerca la mano como si pudiera romperse.','Falta um olho de botão e aparece um pouco de enchimento. Nana estende a mão como se fosse algo frágil.')}</p><div class="modalactions"><button class="btn" id="teddyBack">${t('戻る','Back','Volver','Voltar')}</button><button class="btn primary" id="teddyCollect">${t('丁寧に回収する','Recover Carefully','Recoger con cuidado','Coletar com cuidado')}</button></div></section>`,'event');
     byId('teddyBack').onclick=openLocker;
     byId('teddyCollect').onclick=()=>{
       collected.add('teddy');close();
       converse([
-        ['エステバン',t('「リストにあるなら持ってけ。綿は落とすな、フィルタが詰まる」','"If it’s on the list, bring it. Don’t drop stuffing—clogs the filters."','"Si está en la lista, llévalo. No sueltes relleno, tapa los filtros."')],
-        ['ナナ',t('「了解。」','"Understood."','"Entendido."')]
+        ['エステバン',t('「リストにあるなら持ってけ。綿は落とすな、フィルタが詰まる」','"If it’s on the list, bring it. Don’t drop stuffing—clogs the filters."','"Si está en la lista, llévalo. No sueltes relleno, tapa los filtros."','"Se está na lista, leva. Não derruba enchimento, senão entope os filtros."')],
+        ['ナナ',t('「了解。」','"Understood."','"Entendido."','"Entendido."')]
       ]);
       update();checkChapterFourComplete();saveChapterFour();
     };
@@ -761,20 +766,20 @@
   byId('hintBtn').onclick=()=>{
     hintStage=Math.min(hintStage+1,3);
     let message;
-    if(collected.size===3)message=t('必要な回収品が揃ったよ。「帰還する」を選ぼう。','We have everything on the manifest. Select "Return".','Ya tenemos todo lo de la lista. Elige «Volver».');
-    else if(hintStage===1)message=t('……生活用品の痕跡は、棚や収納の周りに残っているかもしれない。','…Household traces usually cling around the shelves and storage units.','...Los restos cotidianos suelen quedar cerca de estantes y armarios.');
-    else if(hintStage===2)message=!collected.has('teddy')?t('収納庫の引き戸が気になるね。開けられる場所を探してみよう。','That jammed storage unit stands out. See if you can get it open.','Ese armario atascado llama la atención. Veamos si podemos abrirlo.'):t('回収依頼と調査済みの物を比べて、まだ手に入れていないものを探そう。','Check the manifest against what we’ve found—something is still missing.','Compara la lista con lo que ya recogimos; falta algo todavía.');
-    else if(!collected.has('teddy'))message=!doorOpened?t('右側の収納庫を調べよう。引き戸には取っ手があるみたい。','Check the storage unit on the right. There’s a handle on the sliding door.','Revisa el armario de la derecha. La puerta tiene una manija.'):t('収納庫の奥に片目のない熊のぬいぐるみが見えるよ。','There’s a one-eyed teddy bear tucked in the back of the storage unit.','Al fondo del armario hay un osito de peluche sin un ojo.');
-    else if(!collected.has('dish')&&!collected.has('light'))message=t('食器は左手前、照明モジュールは右上に残っているよ。','Dishes are on the front-left shelf; the light module is upper-right.','Los platos están a la izquierda adelante; el módulo de luz, arriba a la derecha.');
-    else if(!collected.has('dish'))message=t('残りは食器。左手前の棚を調べよう。','Only the dishes left—check the front-left shelf.','Solo faltan los platos: revisa el estante izquierdo de adelante.');
-    else message=t('残りは照明モジュール。右上の装置を調べよう。','Only the light module left—check the upper-right bulkhead.','Solo falta el módulo de luz: revisa el mamparo arriba a la derecha.');
-    show(`<div class="hud-heading"><span>${t('EVA SUPPORT / 任務支援回線','EVA SUPPORT','ASISTENCIA EVA')}</span><span class="hud-online">● LINK ACTIVE</span></div><h3>${t('探索支援データ','Field Guidance','Guía de campo')}</h3><div class="hud-stat">GUIDANCE ${hintStage}/3　　SOURCE : SCAN</div><div class="hud-readout"><p>${message}</p></div><div class="modalactions"><button class="btn primary" data-close>${t('探索へ戻る','Back to Survey','Volver')}</button></div>`,'command');
+    if(collected.size===3)message=t('必要な回収品が揃ったよ。「帰還する」を選ぼう。','We have everything on the manifest. Select "Return".','Ya tenemos todo lo de la lista. Elige «Volver».','Já pegamos tudo da lista. Escolha "Retornar".');
+    else if(hintStage===1)message=t('……生活用品の痕跡は、棚や収納の周りに残っているかもしれない。','…Household traces usually cling around the shelves and storage units.','...Los restos cotidianos suelen quedar cerca de estantes y armarios.','...Os vestígios do dia a dia costumam ficar perto das prateleiras e armários.');
+    else if(hintStage===2)message=!collected.has('teddy')?t('収納庫の引き戸が気になるね。開けられる場所を探してみよう。','That jammed storage unit stands out. See if you can get it open.','Ese armario atascado llama la atención. Veamos si podemos abrirlo.','Aquele armário emperrado chama atenção. Vamos ver se dá para abrir.'):t('回収依頼と調査済みの物を比べて、まだ手に入れていないものを探そう。','Check the manifest against what we’ve found—something is still missing.','Compara la lista con lo que ya recogimos; falta algo todavía.','Compare a lista com o que já coletamos — ainda falta alguma coisa.');
+    else if(!collected.has('teddy'))message=!doorOpened?t('右側の収納庫を調べよう。引き戸には取っ手があるみたい。','Check the storage unit on the right. There’s a handle on the sliding door.','Revisa el armario de la derecha. La puerta tiene una manija.','Verifique o armário à direita. A porta de correr tem uma alça.'):t('収納庫の奥に片目のない熊のぬいぐるみが見えるよ。','There’s a one-eyed teddy bear tucked in the back of the storage unit.','Al fondo del armario hay un osito de peluche sin un ojo.','No fundo do armário há um ursinho de pelúcia sem um olho.');
+    else if(!collected.has('dish')&&!collected.has('light'))message=t('食器は左手前、照明モジュールは右上に残っているよ。','Dishes are on the front-left shelf; the light module is upper-right.','Los platos están a la izquierda adelante; el módulo de luz, arriba a la derecha.','As louças estão à frente, à esquerda; o módulo de luz fica no alto, à direita.');
+    else if(!collected.has('dish'))message=t('残りは食器。左手前の棚を調べよう。','Only the dishes left—check the front-left shelf.','Solo faltan los platos: revisa el estante izquierdo de adelante.','Só faltam as louças: verifique a prateleira da frente, à esquerda.');
+    else message=t('残りは照明モジュール。右上の装置を調べよう。','Only the light module left—check the upper-right bulkhead.','Solo falta el módulo de luz: revisa el mamparo arriba a la derecha.','Só falta o módulo de luz: verifique a parede no alto, à direita.');
+    show(`<div class="hud-heading"><span>${t('EVA SUPPORT / 任務支援回線','EVA SUPPORT','ASISTENCIA EVA','SUPORTE EVA')}</span><span class="hud-online">● LINK ACTIVE</span></div><h3>${t('探索支援データ','Field Guidance','Guía de campo','Guia de campo')}</h3><div class="hud-stat">GUIDANCE ${hintStage}/3　　SOURCE : SCAN</div><div class="hud-readout"><p>${message}</p></div><div class="modalactions"><button class="btn primary" data-close>${t('探索へ戻る','Back to Survey','Volver','Voltar')}</button></div>`,'command');
     modalBody.querySelector('[data-close]').onclick=close;saveChapterFour();
   };
   byId('journalBtn').onclick=()=>{
     const found=items.filter(x=>seen.has(x.id));
-    const cargo=[...collected].map(x=>x==='teddy'?t('熊のぬいぐるみ','Teddy Bear','Osito de peluche'):items.find(it=>it.id===x).cargo);
-    show(`<div class="hud-heading"><span>${t('SCANNER / 調査アーカイブ','SCANNER ARCHIVE','ARCHIVO DE ESCANEO')}</span><span class="hud-online">● DATA SYNC</span></div><h3>${t('探索スキャンログ','Exploration Scan Log','Registro de exploración')}</h3><div class="hud-stat">${t('TRACE ANALYSIS / 痕跡の関連づけ','TRACE ANALYSIS','ANÁLISIS DE RASTROS')}</div><div class="hud-stat">SURVEY ${String(seen.size).padStart(2,'0')} / ${String(items.length).padStart(2,'0')}　　RECOVERED ${String(collected.size).padStart(2,'0')}</div><div class="hud-readout"><p>${t('調査済みの対象','Inspected Objects','Objetos inspeccionados')}</p>${found.length?`<ul class="hud-list">${found.map(x=>`<li>${x.name}</li>`).join('')}</ul>`:`<p>${t('記録された調査対象はありません。','No objects logged yet.','Aún no hay objetos registrados.')}</p>`}</div><div class="hud-stat">${t('CARGO','CARGO','CARGA')} / ${cargo.join(t('、',', ',', '))||t('回収品なし','None','Ninguno')}</div><div class="hud-stat">${t('TRACE LINK / 記憶の照合','MEMORY LINK','MEMORIA')} ${memoryClues.size}/3 · ${memorySolved?t('解析済み','Analyzed','Analizado'):t('未完了','Incomplete','Pendiente')}</div>${memorySolved?memoryPuzzle?.finishedRecord?.()||'':''}<div class="modalactions"><button class="btn primary" data-close>${t('探索へ戻る','Back to Survey','Volver')}</button></div>`,'command');
+    const cargo=[...collected].map(x=>x==='teddy'?t('熊のぬいぐるみ','Teddy Bear','Osito de peluche','Ursinho de pelúcia'):items.find(it=>it.id===x).cargo);
+    show(`<div class="hud-heading"><span>${t('SCANNER / 調査アーカイブ','SCANNER ARCHIVE','ARCHIVO DE ESCANEO','ARQUIVO DO SCANNER')}</span><span class="hud-online">● DATA SYNC</span></div><h3>${t('探索スキャンログ','Exploration Scan Log','Registro de exploración','Registro de exploração')}</h3><div class="hud-stat">${t('TRACE ANALYSIS / 痕跡の関連づけ','TRACE ANALYSIS','ANÁLISIS DE RASTROS','ANÁLISE DE VESTÍGIOS')}</div><div class="hud-stat">SURVEY ${String(seen.size).padStart(2,'0')} / ${String(items.length).padStart(2,'0')}　　RECOVERED ${String(collected.size).padStart(2,'0')}</div><div class="hud-readout"><p>${t('調査済みの対象','Inspected Objects','Objetos inspeccionados','Objetos inspecionados')}</p>${found.length?`<ul class="hud-list">${found.map(x=>`<li>${x.name}</li>`).join('')}</ul>`:`<p>${t('記録された調査対象はありません。','No objects logged yet.','Aún no hay objetos registrados.','Nenhum objeto registrado ainda.')}</p>`}</div><div class="hud-stat">${t('CARGO','CARGO','CARGA','CARGA')} / ${cargo.join(t('、',', ',', ',', '))||t('回収品なし','None','Ninguno','Nenhum')}</div><div class="hud-stat">${t('TRACE LINK / 記憶の照合','MEMORY LINK','MEMORIA','MEMÓRIA')} ${memoryClues.size}/3 · ${memorySolved?t('解析済み','Analyzed','Analizado','Analisado'):t('未完了','Incomplete','Pendiente','Pendente')}</div>${memorySolved?memoryPuzzle?.finishedRecord?.()||'':''}<div class="modalactions"><button class="btn primary" data-close>${t('探索へ戻る','Back to Survey','Volver','Voltar')}</button></div>`,'command');
     modalBody.querySelector('[data-close]').onclick=close;
   };
   byId('returnBtn').onclick=returnHome;modal.addEventListener('click',e=>{if(e.target===modal)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)close()});
@@ -785,26 +790,26 @@
       const unvisited=items.filter(it=>!seen.has(it.id));
       const important=unvisited.some(it=>it.important);
       say('ナナ',important
-        ?t('「……少し強い反応がある。あの辺り、まだ調べられそうだよ。」','"…Stronger reading over there. Worth another look."','"...Hay una señal más fuerte por allá. Vale la pena revisar."')
+        ?t('「……少し強い反応がある。あの辺り、まだ調べられそうだよ。」','"…Stronger reading over there. Worth another look."','"...Hay una señal más fuerte por allá. Vale la pena revisar."','"...Tem um sinal mais forte por ali. Vale a pena olhar."')
         :unvisited.length
-          ?t('「……微弱な反応を検出。まだ調べていない物があるよ。」','"…Faint readings left. Still a few things we haven’t checked."','"...Señales débiles pendientes. Aún quedan cosas sin revisar."')
-          :t('「……この区画の反応は、ひととおり記録できたみたい。」','"…Looks like we’ve logged every reading in this sector."','"...Parece que ya registramos cada señal de este sector."'));
+          ?t('「……微弱な反応を検出。まだ調べていない物があるよ。」','"…Faint readings left. Still a few things we haven’t checked."','"...Señales débiles pendientes. Aún quedan cosas sin revisar."','"...Sinais fracos detectados. Ainda há coisas sem inspecionar."')
+          :t('「……この区画の反応は、ひととおり記録できたみたい。」','"…Looks like we’ve logged every reading in this sector."','"...Parece que ya registramos cada señal de este sector."','"...Parece que já registramos todos os sinais deste setor."'));
     }
   });
   memoryPuzzle=window.ClueLinkPuzzle.create({
-    trigger:byId('memoryPuzzleButton'),title:t('残された記憶の照合','Memory Trace Link','Enlace de memoria'),
+    trigger:byId('memoryPuzzleButton'),title:t('残された記憶の照合','Memory Trace Link','Enlace de memoria','Vínculo de memória'),
     sources:[
-      {id:'drawing',title:t('落書き / 記号の輪郭','Wall Scribble / Symbol Contours','Dibujo / Contornos'),clue:t('ナナの輪郭復元：星＝点の痕、家＝直線の痕、熊＝波の痕。\n元の落書きが鮮明なわけではなく、残留パターンの仮分類。','Nana’s contour match: Star = Dot trace, House = Line trace, Bear = Wave trace.\nThe original drawing is faded; this is a provisional residue map.','Restauración de Nana: Estrella = Punto, Casa = Línea, Oso = Onda.\nEl trazo original está borroso; es una clasificación provisional.')},
-      {id:'frame',title:t('割れた写真立て / 位置の関係','Cracked Photo Frame / Alignment','Marco roto / Posición'),clue:t('破片に残った微弱な痕跡を左から読むと「星・家・熊」。ただし割れたガラスの反射で左右が逆に見えている可能性がある。','Reading the faint glass residue left to right gives: Star · House · Bear. Cracked glass reflection may have flipped it left-to-right.','El residuo en el vidrio se lee de izquierda a derecha: Estrella · Casa · Oso. El reflejo del vidrio roto podría invertir los lados.')},
-      {id:'music',title:t('音楽プレイヤー / 時間の流れ','Music Player / Sequence','Reproductor / Secuencia'),clue:t('保存された短い波形の順序は「波 → 直線 → 点」。ナナの分類と照らせば、像が正しい向きか判断できそうだ。','Stored waveform sequence reads: Wave → Line → Dot. Compare against Nana’s contour map to tell if the photo is mirrored.','La onda guardada sigue el orden: Onda → Línea → Punto. Compáralo con la clave de Nana para saber si la foto está invertida.')},
+      {id:'drawing',title:t('落書き / 記号の輪郭','Wall Scribble / Symbol Contours','Dibujo / Contornos','Desenho / Contornos'),clue:t('ナナの輪郭復元：星＝点の痕、家＝直線の痕、熊＝波の痕。\n元の落書きが鮮明なわけではなく、残留パターンの仮分類。','Nana’s contour match: Star = Dot trace, House = Line trace, Bear = Wave trace.\nThe original drawing is faded; this is a provisional residue map.','Restauración de Nana: Estrella = Punto, Casa = Línea, Oso = Onda.\nEl trazo original está borroso; es una clasificación provisional.','Restauração da Nana: Estrela = Ponto, Casa = Linha, Urso = Onda.\nO desenho original está apagado; é uma classificação provisória.')},
+      {id:'frame',title:t('割れた写真立て / 位置の関係','Cracked Photo Frame / Alignment','Marco roto / Posición','Porta-retrato / Posição'),clue:t('破片に残った微弱な痕跡を左から読むと「星・家・熊」。ただし割れたガラスの反射で左右が逆に見えている可能性がある。','Reading the faint glass residue left to right gives: Star · House · Bear. Cracked glass reflection may have flipped it left-to-right.','El residuo en el vidrio se lee de izquierda a derecha: Estrella · Casa · Oso. El reflejo del vidrio roto podría invertir los lados.','O resíduo no vidro se lê da esquerda para a direita: Estrela · Casa · Urso. O reflexo no vidro quebrado pode ter invertido os lados.')},
+      {id:'music',title:t('音楽プレイヤー / 時間の流れ','Music Player / Sequence','Reproductor / Secuencia','Reprodutor / Sequência'),clue:t('保存された短い波形の順序は「波 → 直線 → 点」。ナナの分類と照らせば、像が正しい向きか判断できそうだ。','Stored waveform sequence reads: Wave → Line → Dot. Compare against Nana’s contour map to tell if the photo is mirrored.','La onda guardada sigue el orden: Onda → Línea → Punto. Compáralo con la clave de Nana para saber si la foto está invertida.','A onda sonora salva segue a ordem: Onda → Linha → Ponto. Compare com a tabela da Nana para saber se a foto está espelhada.')},
     ],
     hints:[
-      t('落書きに復元された記号には、それぞれ違う線の特徴がある。音の記録も線の種類として読み替えてみよう。','Each symbol in the wall scribble maps to a trace type. Translate the audio waveform into those same symbols.','Cada símbolo del dibujo corresponde a un tipo de trazo. Traduce la onda de audio a esos símbolos.'),
-      t('写真立ては割れたガラスだ。左右の並びが鏡のように反転している可能性を考えてみよう。','The frame is cracked glass. Consider flipping the photo horizontally to correct a mirror reflection.','El marco tiene vidrio roto. Prueba voltear la foto horizontalmente por si es un reflejo.'),
-      t('音楽プレイヤーの記録は「波 → 直線 → 点」。落書きの記号に置き換え、写真の向きの補正結果と照らし合わせよう。','Audio sequence is Wave → Line → Dot. Convert using Nana’s key and match against the un-mirrored photo order.','El audio marca Onda → Línea → Punto. Conviértelo con la clave de Nana y compáralo con la foto corregida.'),
+      t('落書きに復元された記号には、それぞれ違う線の特徴がある。音の記録も線の種類として読み替えてみよう。','Each symbol in the wall scribble maps to a trace type. Translate the audio waveform into those same symbols.','Cada símbolo del dibujo corresponde a un tipo de trazo. Traduce la onda de audio a esos símbolos.','Cada símbolo do desenho corresponde a um tipo de traço. Converta a onda de áudio para esses símbolos.'),
+      t('写真立ては割れたガラスだ。左右の並びが鏡のように反転している可能性を考えてみよう。','The frame is cracked glass. Consider flipping the photo horizontally to correct a mirror reflection.','El marco tiene vidrio roto. Prueba voltear la foto horizontalmente por si es un reflejo.','O porta-retrato tem vidro quebrado. Experimente espelhar a foto horizontalmente caso seja reflexo.'),
+      t('音楽プレイヤーの記録は「波 → 直線 → 点」。落書きの記号に置き換え、写真の向きの補正結果と照らし合わせよう。','Audio sequence is Wave → Line → Dot. Convert using Nana’s key and match against the un-mirrored photo order.','El audio marca Onda → Línea → Punto. Conviértelo con la clave de Nana y compáralo con la foto corregida.','O áudio marca Onda → Linha → Ponto. Converta usando a tabela da Nana e compare com a foto corrigida.'),
     ],
     solution:['bear','house','star'],
-    reward:t('ナナの解析ログ：別々の品に残った痕跡が、共通の並びを示していた。誰が残したものかは分からない。それでも、ただの偶然ではないのかもしれない。','Nana’s Analysis Log: Separate objects share the exact same sequence. No telling who left it behind—only that it wasn’t an accident.','Registro de Nana: Objetos distintos comparten el mismo orden. No se sabe quién lo dejó, pero no fue casualidad.'),
+    reward:t('ナナの解析ログ：別々の品に残った痕跡が、共通の並びを示していた。誰が残したものかは分からない。それでも、ただの偶然ではないのかもしれない。','Nana’s Analysis Log: Separate objects share the exact same sequence. No telling who left it behind—only that it wasn’t an accident.','Registro de Nana: Objetos distintos comparten el mismo orden. No se sabe quién lo dejó, pero no fue casualidad.','Registro da Nana: Objetos diferentes compartilham exatamente a mesma ordem. Não dá para saber quem deixou, mas não foi por acaso.'),
     hasClue:id=>memoryClues.has(id),isSolved:()=>memorySolved,
     getHintLevel:()=>memoryHintLevel,setHintLevel:n=>{memoryHintLevel=n;saveChapterFour();},
     shortEffects:()=>!!window.storyGame?.readSettings?.().shortEffects,
@@ -814,8 +819,8 @@
       if(memorySolved)return;
       memorySolved=true;saveChapterFour();
       converse([
-        ['ナナ',t('「……別々のものだと思ってたけど、同じ形が残ってる。ここにいた人たちにとって、何か意味があったのかな。」','"…Thought they were unrelated, yet the same pattern runs through all three. Guess it meant something to whoever lived here."','"...Pensé que no tenían relación, pero los tres guardan el mismo patrón. Tal vez significaba algo para quien vivió aquí."')],
-        ['エステバン',t('「……さあな。今となっちゃ確かめようもねえ。だが、何も考えずに残したってわけじゃなさそうだな。」','"…Who knows. Too late to ask ’em now. Still… nobody leaves a mark like that by accident."','"...Quién sabe. Ya es tarde para preguntarlo. Aun así... nadie deja una marca así por accidente."')],
+        ['ナナ',t('「……別々のものだと思ってたけど、同じ形が残ってる。ここにいた人たちにとって、何か意味があったのかな。」','"…Thought they were unrelated, yet the same pattern runs through all three. Guess it meant something to whoever lived here."','"...Pensé que no tenían relación, pero los tres guardan el mismo patrón. Tal vez significaba algo para quien vivió aquí."','"...Achei que não tinham relação, mas os três guardam o mesmo padrão. Será que significava algo para quem morava aqui?"')],
+        ['エステバン',t('「……さあな。今となっちゃ確かめようもねえ。だが、何も考えずに残したってわけじゃなさそうだな。」','"…Who knows. Too late to ask ’em now. Still… nobody leaves a mark like that by accident."','"...Quién sabe. Ya es tarde para preguntarlo. Aun así... nadie deja una marca así por accidente."','"...Sei lá. Já é tarde para perguntar. Mas... ninguém deixa uma marca dessas por acaso."')],
       ]);
     },
     openModal:html=>show(html,'command'),closeModal:close,
@@ -827,7 +832,7 @@
   document.getElementById('chapterFourSubtitle').textContent = window.chapterDisplay.name('chapter4');
   window.startChapterFour=()=>{
     const eyebrow=isLatin()?window.chapterDisplay.english('chapter4'):`${window.chapterDisplay.english('chapter4')} / ${window.chapterDisplay.japanese('chapter4')}`;
-    show(`<div class="eyebrow">${eyebrow}</div><h1>${t('忘れられた居住区','Forgotten Quarters','Barrio olvidado')}</h1><p>${t('廃棄された都市衛星。かつての暮らしの痕跡から、再利用できる生活用品を回収する。','An abandoned city satellite. Salvage usable household goods from what remains of daily life.','Una ciudad satélite abandonada. Recupera enseres útiles entre los restos de la vida diaria.')}</p><div class="secret"><strong>${t('今回の作業','Current Order','Encargo actual')}</strong><p>${t('食器・照明モジュールを探す。収納庫にも何か残っているようだ。','Locate dishes and a light module. Check the storage unit too—something’s still inside.','Busca platos y un módulo de luz. Revisa el armario: algo sigue dentro.')}</p></div><p>${t('画像の中をクリックして物品を調査してください。','Click or tap objects in the scene to inspect them.','Haz clic o toca objetos en la escena para inspeccionarlos.')}</p><div class="modalactions"><button class="btn primary" data-close>${t('探索を開始する','Start Survey','Iniciar')}</button></div>`);
+    show(`<div class="eyebrow">${eyebrow}</div><h1>${t('忘れられた居住区','Forgotten Quarters','Barrio olvidado','Setor Esquecido')}</h1><p>${t('廃棄された都市衛星。かつての暮らしの痕跡から、再利用できる生活用品を回収する。','An abandoned city satellite. Salvage usable household goods from what remains of daily life.','Una ciudad satélite abandonada. Recupera enseres útiles entre los restos de la vida diaria.','Uma cidade-satélite abandonada. Recupere utensílios aproveitáveis entre os vestígios do cotidiano.')}</p><div class="secret"><strong>${t('今回の作業','Current Order','Encargo actual','Tarefa atual')}</strong><p>${t('食器・照明モジュールを探す。収納庫にも何か残っているようだ。','Locate dishes and a light module. Check the storage unit too—something’s still inside.','Busca platos y un módulo de luz. Revisa el armario: algo sigue dentro.','Encontre louças e um módulo de luz. Verifique o armário também — algo ficou lá dentro.')}</p></div><p>${t('画像の中をクリックして物品を調査してください。','Click or tap objects in the scene to inspect them.','Haz clic o toca objetos en la escena para inspeccionarlos.','Clique ou toque nos objetos da cena para inspecioná-los.')}</p><div class="modalactions"><button class="btn primary" data-close>${t('探索を開始する','Start Survey','Iniciar','Iniciar')}</button></div>`);
     modalBody.querySelector('[data-close]').onclick=close;
   };
   (() => {
@@ -845,19 +850,20 @@
     let inEnding = false;
 
     if (titleEl) {
-      titleEl.setAttribute('aria-label', t('タイトル画面', 'Title Screen', 'Pantalla de título'));
+      titleEl.setAttribute('aria-label', t('タイトル画面', 'Title Screen', 'Pantalla de título', 'Tela de título'));
     }
     if (titleLogo) {
-      titleLogo.textContent = t('回収屋エステバン', 'SALVAGER ESTEBAN', 'ESTEBAN EL RECUPERADOR');
+      titleLogo.textContent = t('回収屋エステバン', 'SALVAGER ESTEBAN', 'ESTEBAN EL RECUPERADOR', 'ESTEBAN, O RECUPERADOR');
     }
     if (installLabel) {
-      installLabel.textContent = t('アプリとしてインストール', 'Install App', 'Instalar app');
+      installLabel.textContent = t('アプリとしてインストール', 'Install App', 'Instalar app', 'Instalar app');
     }
     if (tipEl) {
       tipEl.textContent = t(
         '右上の「FULLSCREEN」ボタンで全画面表示に切り替えられます',
         'Use the "FULLSCREEN" button at top-right to toggle full screen',
-        'Usa el botón "FULLSCREEN" arriba a la derecha para pantalla completa'
+        'Usa el botón "FULLSCREEN" arriba a la derecha para pantalla completa',
+        'Use o botão "FULLSCREEN" no canto superior direito para tela cheia'
       );
     }
     if (langSwitch) {
@@ -946,21 +952,21 @@
     };
     if (saveInfo.hasSave) {
       actionsEl.innerHTML =
-        `<button type="button" class="orbital-title-btn primary" id="titleContinueBtn">${t('続きから','Continue','Continuar')}</button>` +
-        `<button type="button" class="orbital-title-btn secondary" id="titleNewBtn">${t('最初から','New Game','Nueva partida')}</button>`;
+        `<button type="button" class="orbital-title-btn primary" id="titleContinueBtn">${t('続きから','Continue','Continuar','Continuar')}</button>` +
+        `<button type="button" class="orbital-title-btn secondary" id="titleNewBtn">${t('最初から','New Game','Nueva partida','Novo jogo')}</button>`;
       if (metaEl && saveInfo.chapterName) {
-        metaEl.textContent = t(`セーブ地点：${saveInfo.chapterName}`, `Saved: ${saveInfo.chapterName}`, `Guardado: ${saveInfo.chapterName}`);
+        metaEl.textContent = t(`セーブ地点：${saveInfo.chapterName}`, `Saved: ${saveInfo.chapterName}`, `Guardado: ${saveInfo.chapterName}`, `Salvo: ${saveInfo.chapterName}`);
         metaEl.hidden = false;
       }
       document.getElementById('titleContinueBtn').onclick = enterGame;
       document.getElementById('titleNewBtn').onclick = () => window.gameMenu?.openStartConfirm?.();
     } else {
       actionsEl.innerHTML =
-        `<button type="button" class="orbital-title-btn primary" id="titleStartBtn">${t('ゲームを始める','Start Game','Comenzar')}</button>`;
+        `<button type="button" class="orbital-title-btn primary" id="titleStartBtn">${t('ゲームを始める','Start Game','Comenzar','Começar')}</button>`;
       document.getElementById('titleStartBtn').onclick = enterGame;
     }
   })();
 </script>
-<script src="./desktop-exploration-fit.js?v=110"></script>
+<script src="./desktop-exploration-fit.js?v=111"></script>
 </body>
 </html>
