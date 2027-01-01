@@ -330,4 +330,50 @@ html[data-lang="pt-BR"] .flow-console-btn{
  font-size:12px;
 }
 
+/* Traditional Chinese (Taiwan, data-lang="zh-TW") typography and overflow safeguards.
+   Prioritizes Taiwanese TC fonts to avoid Japanese/Simplified glyph fallback. */
+html[data-lang="zh-TW"] body,
+html[data-lang="zh-TW"] .orbital-title-btn,
+html[data-lang="zh-TW"] .gm-panel{
+ font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC","Heiti TC",system-ui,-apple-system,sans-serif;
+}
+html[data-lang="zh-TW"] .orbital-title-logo{
+ font-family:"Noto Serif TC","Songti TC","PMingLiU","PingFang TC",Georgia,serif;
+ letter-spacing:.14em;
+}
+html[data-lang="zh-TW"] .app .panel p,
+html[data-lang="zh-TW"] .flow-wrap .flow-pane p,
+html[data-lang="zh-TW"][data-unified-canvas] .story-cinema .story-caption,
+html[data-lang="zh-TW"][data-unified-canvas] .app .layout>.dialogue p,
+html[data-lang="zh-TW"][data-unified-canvas] .flow-wrap .flow-body>.flow-dialogue p{
+ overflow-wrap:break-word;
+}
+html[data-lang="zh-TW"] .flow-wrap .flow-cargo-slot small,
+html[data-lang="zh-TW"] .app .slot small,
+html[data-lang="zh-TW"] .flow-wrap .flow-tool small,
+html[data-lang="zh-TW"] .flow-wrap .flow-tool em{
+ white-space:normal;
+ overflow-wrap:break-word;
+ line-height:1.25;
+}
+html[data-lang="zh-TW"] .hotspot .tag,
+html[data-lang="zh-TW"] .flow-hotspot span{
+ max-width:210px;
+ white-space:normal;
+ text-align:center;
+ line-height:1.3;
+}
+html[data-lang="zh-TW"] .modalactions .btn,
+html[data-lang="zh-TW"] .choices .btn,
+html[data-lang="zh-TW"] .flow-detail-actions button,
+html[data-lang="zh-TW"] .flow-end button,
+html[data-lang="zh-TW"] .gm-panel button,
+html[data-lang="zh-TW"] .cl-slot-pick,
+html[data-lang="zh-TW"] .cl-sym-btn,
+html[data-lang="zh-TW"] .flow-console-btn{
+ white-space:normal;
+ line-height:1.32;
+}
+
+
 

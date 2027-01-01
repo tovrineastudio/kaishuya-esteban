@@ -39,10 +39,11 @@
   const isEn = () => !!window.gameI18n?.isEn?.();
   const isEs = () => !!window.gameI18n?.isEs?.();
   const isPtBr = () => !!window.gameI18n?.isPtBr?.();
+  const isZhTw = () => !!window.gameI18n?.isZhTw?.();
   const isLatin = () => !!window.gameI18n?.isLatin?.();
-  const t = (ja, en, es, pt) => (window.gameI18n?.t ? window.gameI18n.t(ja, en, es, pt) : ja);
-  const storyPack = () => (isPtBr() ? window.storyPtBr : isEs() ? window.storyEs : isEn() ? window.storyEn : null);
-  const stageLoc = id => (isPtBr() ? window.storyPtBr?.STAGES_PT_BR?.[id] : isEs() ? window.storyEs?.STAGES_ES?.[id] : isEn() ? window.storyEn?.STAGES_EN?.[id] : null);
+  const t = (ja, en, es, pt, zh) => (window.gameI18n?.t ? window.gameI18n.t(ja, en, es, pt, zh) : ja);
+  const storyPack = () => (isZhTw() ? window.storyZhTw : isPtBr() ? window.storyPtBr : isEs() ? window.storyEs : isEn() ? window.storyEn : null);
+  const stageLoc = id => (isZhTw() ? window.storyZhTw?.STAGES_ZH_TW?.[id] : isPtBr() ? window.storyPtBr?.STAGES_PT_BR?.[id] : isEs() ? window.storyEs?.STAGES_ES?.[id] : isEn() ? window.storyEn?.STAGES_EN?.[id] : null);
   const hsTitle = (id, item) => stageLoc(id)?.hotspots?.[item.id]?.title || item.title;
   const hsCargo = (id, item) => stageLoc(id)?.hotspots?.[item.id]?.cargo || item.cargo;
   const hsText = (id, item) => stageLoc(id)?.hotspots?.[item.id]?.text || item.text;
@@ -219,13 +220,13 @@
   }
   function journalSeenLabels(id, state) {
     const labels = {
-      'locker-unlocked': t('個人ロッカーを開錠','Unlocked personal locker','Casillero personal abierto','Armário pessoal aberto'),
-      'hero-event': t('古いヒーロー映像を再生','Played old hero broadcast','Viejo programa del héroe reproducido','Vídeo antigo do herói reproduzido'),
-      'letter-event': t('古い手紙を発見','Found old letter','Carta antigua encontrada','Carta antiga encontrada'),
-      'letter-story': t('手紙の配達を決意','Decided to deliver the letter','Decidido entregar la carta','Decisão de entregar a carta'),
-      'doll': t('木彫りの人形を調査','Inspected wooden figurine','Figura de madera inspeccionada','Boneco de madeira inspecionado'),
-      'cargo-safety-complete': t('貨物区画の安全制御：完了','Cargo safety restraint: Cleared','Control de carga: Completado','Controle de carga: Concluído'),
-      'cargo-storage': t('旧保管表示を解析','Analyzed old storage display','Panel de almacén analizado','Painel de depósito analisado'),
+      'locker-unlocked': t('個人ロッカーを開錠','Unlocked personal locker','Casillero personal abierto','Armário pessoal aberto','已解鎖個人置物櫃'),
+      'hero-event': t('古いヒーロー映像を再生','Played old hero broadcast','Viejo programa del héroe reproducido','Vídeo antigo do herói reproduzido','已播放老舊英雄影像'),
+      'letter-event': t('古い手紙を発見','Found old letter','Carta antigua encontrada','Carta antiga encontrada','已發現老舊信件'),
+      'letter-story': t('手紙の配達を決意','Decided to deliver the letter','Decidido entregar la carta','Decisão de entregar a carta','決定送達這封信'),
+      'doll': t('木彫りの人形を調査','Inspected wooden figurine','Figura de madera inspeccionada','Boneco de madeira inspecionado','已調查木雕人偶'),
+      'cargo-safety-complete': t('貨物区画の安全制御：完了','Cargo safety restraint: Cleared','Control de carga: Completado','Controle de carga: Concluído','貨艙安全控制：完成'),
+      'cargo-storage': t('旧保管表示を解析','Analyzed old storage display','Panel de almacén analizado','Painel de depósito analisado','已解析舊式保管顯示'),
     };
     const hotspots = stages[id].hotspots;
     return [...state.seen].map(key => {
@@ -239,7 +240,11 @@
   }
   function showPrologueObservationHint() {
     const state = st('prologue');
-    const hints = isPtBr() ? [
+    const hints = isZhTw() ? [
+      '工作服和漂浮的文件似乎屬於同一個作業區域。把這兩項資訊都調查一遍吧。',
+      '試著比對工作服上的識別標籤，以及文件管理紀錄裡的編號。',
+      '從文件的 3 筆管理編號中，選出末尾數字與工作服掃描結果相符的那一筆。',
+    ] : isPtBr() ? [
       'A jaqueta de trabalho e os documentos soltos são da mesma baia. Inspecione os dois.',
       'Compare a etiqueta de identificação da jaqueta com os números de registro nos documentos.',
       'Combine os últimos dígitos recuperados da etiqueta com uma das 3 entradas do registro.',
@@ -257,13 +262,13 @@
       '作業服のスキャンで復元された末尾の番号と同じ管理番号を、書類の3件から選ぼう。',
     ];
     if (state.observationUnlocked) {
-      return detail(t('観察のヒント','Observation Hint','Pista de observación','Pista de observação'), t('ロッカーに関わる補足記録は復元済み。調査記録で確認できる。','The locker’s extra log is already restored. Check your Scan Log.','El registro extra del casillero ya fue restaurado. Consúltalo en Registro.','O registro extra do armário já foi restaurado. Confira no Registro.'), [{label:t('探索に戻る','Back','Volver','Voltar'),run:closeDetail}]);
+      return detail(t('観察のヒント','Observation Hint','Pista de observación','Pista de observação','觀察提示'), t('ロッカーに関わる補足記録は復元済み。調査記録で確認できる。','The locker’s extra log is already restored. Check your Scan Log.','El registro extra del casillero ya fue restaurado. Consúltalo en Registro.','O registro extra do armário já foi restaurado. Confira no Registro.','與置物櫃相關的補充紀錄已復原，可在調查紀錄中查看。'), [{label:t('探索に戻る','Back','Volver','Voltar','返回探索'),run:closeDetail}]);
     }
     state.observationHintLevel = Math.min(3,(state.observationHintLevel || 0)+1);
     saveProgress('stage');
-    detail(t('観察のヒント','Observation Hint','Pista de observación','Pista de observação'), hints[state.observationHintLevel-1], [
-      {label:t('探索に戻る','Back','Volver','Voltar'),run:closeDetail},
-      ...(state.observationHintLevel < 3 ? [{label:t('もう少しヒントを見る','Next Hint','Siguiente pista','Próxima pista'),run:showPrologueObservationHint}] : []),
+    detail(t('観察のヒント','Observation Hint','Pista de observación','Pista de observação','觀察提示'), hints[state.observationHintLevel-1], [
+      {label:t('探索に戻る','Back','Volver','Voltar','返回探索'),run:closeDetail},
+      ...(state.observationHintLevel < 3 ? [{label:t('もう少しヒントを見る','Next Hint','Siguiente pista','Próxima pista','查看更多提示'),run:showPrologueObservationHint}] : []),
     ]);
   }
   function toolMarkerVisible(id, state, item) {
@@ -320,9 +325,9 @@
     if (restoringScene?.scene === saveId) restoringScene = null;
     sequence = { slides: activeSlides, onFinish, options, index: resumeIndex, typed: false, saveId };
     saveProgress('story');
-    root().innerHTML = `<div class="story-cinema" id="storyCinema" role="button" tabindex="0" aria-label="${t('クリックまたはタップで物語を進める','Click or tap to advance','Haz clic o toca para avanzar','Clique ou toque para avançar')}"><div class="story-still${options.image ? ' with-art' : ''}" id="storyStill" style="--story-fade-ms:${settings.reduceMotion?0:settings.shortEffects?200:options.fadeInMs||2000}ms;${options.image ? `background-image:url('${options.image.replace(/\.png$/, '.webp')}')` : ''}">${options.image ? '' : `<div class="story-intertitle"><small>${displayLabel || t('回収屋エステバン','Salvager Esteban','Esteban el Recuperador','Esteban, o Recuperador')}</small><span>${displayTitle || 'STORY'}</span>${!isLatin() && options.note ? `<em>${options.note}</em>` : ''}</div>`}</div><div class="story-vignette"></div><div class="story-caption" id="storyCaption"><span class="speaker" id="storySpeaker"></span><span id="storyWords"></span><button class="advance" id="storyAdvance" type="button" aria-label="${t('次へ。文字送り中は全文を表示','Next. Shows full line while typing','Siguiente. Muestra la línea completa','Avançar. Mostra o texto completo durante a digitação')}">${t('次へ ▶','Next ▶','Sig. ▶','Avançar ▶')}</button><button class="story-skip" id="storySkip" type="button" aria-label="${t('現在のシーンをスキップ','Skip current scene','Saltar escena actual','Pular a cena atual')}">${t('スキップ ≫','Skip ≫','Saltar ≫','Pular ≫')}</button></div></div>`;
+    root().innerHTML = `<div class="story-cinema" id="storyCinema" role="button" tabindex="0" aria-label="${t('クリックまたはタップで物語を進める','Click or tap to advance','Haz clic o toca para avanzar','Clique ou toque para avançar','點擊或輕觸以推進劇情')}"><div class="story-still${options.image ? ' with-art' : ''}" id="storyStill" style="--story-fade-ms:${settings.reduceMotion?0:settings.shortEffects?200:options.fadeInMs||2000}ms;${options.image ? `background-image:url('${options.image.replace(/\.png$/, '.webp')}')` : ''}">${options.image ? '' : `<div class="story-intertitle"><small>${displayLabel || t('回収屋エステバン','Salvager Esteban','Esteban el Recuperador','Esteban, o Recuperador','回收屋艾斯特班')}</small><span>${displayTitle || 'STORY'}</span>${!isLatin() && !isZhTw() && options.note ? `<em>${options.note}</em>` : ''}</div>`}</div><div class="story-vignette"></div><div class="story-caption" id="storyCaption"><span class="speaker" id="storySpeaker"></span><span id="storyWords"></span><button class="advance" id="storyAdvance" type="button" aria-label="${t('次へ。文字送り中は全文を表示','Next. Shows full line while typing','Siguiente. Muestra la línea completa','Avançar. Mostra o texto completo durante a digitação','下一句。文字顯示中可一次顯示全文')}">${t('次へ ▶','Next ▶','Sig. ▶','Avançar ▶','下一步 ▶')}</button><button class="story-skip" id="storySkip" type="button" aria-label="${t('現在のシーンをスキップ','Skip current scene','Saltar escena actual','Pular a cena atual','略過目前場景')}">${t('スキップ ≫','Skip ≫','Saltar ≫','Pular ≫','略過 ≫')}</button></div></div>`;
     if (options.monitor) {
-      document.getElementById('storyStill').innerHTML = `<div class="story-arcade-bezel" aria-label="${t('古いゲーム筐体のモニター','Old arcade cabinet monitor','Monitor de máquina recreativa antigua','Monitor de máquina de fliperama antiga')}"><div class="story-arcade-screen"><div class="story-arcade-top">AC-07 <span>ARCADE / OFFLINE</span></div><div class="story-arcade-emblem"><span>★</span><strong>ASTRO<br>ARCADE</strong></div><div class="story-arcade-status">DEMO SYSTEM / NO SIGNAL</div><div class="story-arcade-scanlines"></div></div><div class="story-arcade-controls"><span>●</span><span>●</span><span>◉</span><small>1 PLAYER / STANDBY</small></div></div>`;
+      document.getElementById('storyStill').innerHTML = `<div class="story-arcade-bezel" aria-label="${t('古いゲーム筐体のモニター','Old arcade cabinet monitor','Monitor de máquina recreativa antigua','Monitor de máquina de fliperama antiga','老舊大型電玩機台螢幕')}"><div class="story-arcade-screen"><div class="story-arcade-top">AC-07 <span>ARCADE / OFFLINE</span></div><div class="story-arcade-emblem"><span>★</span><strong>ASTRO<br>ARCADE</strong></div><div class="story-arcade-status">DEMO SYSTEM / NO SIGNAL</div><div class="story-arcade-scanlines"></div></div><div class="story-arcade-controls"><span>●</span><span>●</span><span>◉</span><small>1 PLAYER / STANDBY</small></div></div>`;
     }
     document.getElementById('storyCinema').addEventListener('click', nextLine);
     document.getElementById('storyCinema').addEventListener('keydown', e => { if (settings.advance !== 'tap' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); nextLine(); } });
@@ -436,7 +441,7 @@
   }
   function syncStoryControls() {
     const next = document.getElementById('storyAdvance');
-    if (next) next.setAttribute('aria-label', sequence?.typed ? t('次の文章へ','Next line','Siguiente línea','Próxima fala') : t('文字送りを完了して全文表示','Show full line','Mostrar línea completa','Mostrar fala completa'));
+    if (next) next.setAttribute('aria-label', sequence?.typed ? t('次の文章へ','Next line','Siguiente línea','Próxima fala','下一句對話') : t('文字送りを完了して全文表示','Show full line','Mostrar línea completa','Mostrar fala completa','一次顯示完整台詞'));
   }
 
   function finishSequence(force = false) {
@@ -505,8 +510,8 @@
     const viewport = root().querySelector('.flow-art');
     const toolbar = document.createElement('div');
     toolbar.className = 'flow-camera-toolbar';
-    const scanMode = id==='prologue'?t('IDENTIFICATION / 識別','IDENTIFICATION','IDENTIFICACIÓN','IDENTIFICAÇÃO'):id==='arcade'?t('SYSTEM DIAGNOSTIC / 診断','SYSTEM DIAGNOSTIC','DIAGNÓSTICO','DIAGNÓSTICO'):t('ENVIRONMENT / 状態確認','ENVIRONMENT','ENTORNO','AMBIENTE');
-    toolbar.innerHTML = `<span>${t('拡大：ホイール・ピンチ / 移動：ドラッグ','Zoom: Wheel or Pinch / Pan: Drag','Zoom: rueda o pellizco · Mover: arrastrar','Zoom: roda ou pinça · Mover: arrastar')}</span><small class="flow-scan-mode" aria-label="${t('この区画の解析対象','Sector scan mode','Modo de escaneo','Modo de escaneamento')}">${scanMode}</small><button type="button" id="flowZoomReset" title="${t('拡大・移動した表示を初期状態に戻す（等倍では無効）','Reset zoom and pan','Restablecer zoom y encuadre','Redefinir zoom e posição')}">${t('表示を戻す','Reset View','Reiniciar','Redefinir')}</button><button type="button" id="flowScanToggle" aria-pressed="false">${t('スキャン','Scan','Escanear','Escanear')}</button>${id==='prologue'?`<button type="button" id="flowRecordMatch">${t('番号を照合','Match ID','Cotejar ID','Conferir ID')}</button>`:''}`;
+    const scanMode = id==='prologue'?t('IDENTIFICATION / 識別','IDENTIFICATION','IDENTIFICACIÓN','IDENTIFICAÇÃO','IDENTIFICATION / 識別'):id==='arcade'?t('SYSTEM DIAGNOSTIC / 診断','SYSTEM DIAGNOSTIC','DIAGNÓSTICO','DIAGNÓSTICO','SYSTEM DIAGNOSTIC / 診斷'):t('ENVIRONMENT / 状態確認','ENVIRONMENT','ENTORNO','AMBIENTE','ENVIRONMENT / 狀態確認');
+    toolbar.innerHTML = `<span>${t('拡大：ホイール・ピンチ / 移動：ドラッグ','Zoom: Wheel or Pinch / Pan: Drag','Zoom: rueda o pellizco · Mover: arrastrar','Zoom: roda ou pinça · Mover: arrastar','縮放：滾輪・雙指捏合／移動：拖曳')}</span><small class="flow-scan-mode" aria-label="${t('この区画の解析対象','Sector scan mode','Modo de escaneo','Modo de escaneamento','本區域解析模式')}">${scanMode}</small><button type="button" id="flowZoomReset" title="${t('拡大・移動した表示を初期状態に戻す（等倍では無効）','Reset zoom and pan','Restablecer zoom y encuadre','Redefinir zoom e posição','將縮放與移動後的畫面重設回初始狀態（原尺寸時停用）')}">${t('表示を戻す','Reset View','Reiniciar','Redefinir','重設畫面')}</button><button type="button" id="flowScanToggle" aria-pressed="false">${t('スキャン','Scan','Escanear','Escanear','掃描')}</button>${id==='prologue'?`<button type="button" id="flowRecordMatch">${t('番号を照合','Match ID','Cotejar ID','Conferir ID','比對編號')}</button>`:''}`;
     viewport.before(toolbar);
     const scene = document.createElement('div');
     scene.className = `flow-camera-scene scan-${id}`;
@@ -521,8 +526,8 @@
       const storage = document.createElement('button');
       storage.type = 'button';
       storage.className = 'flow-storage-marker flow-hotspot';
-      storage.setAttribute('aria-label',t('旧保管表示を調査','Inspect old storage display','Inspeccionar panel de almacén','Inspecionar painel de depósito'));
-      storage.textContent = t('STORAGE / 旧保管表示','STORAGE DISPLAY','PANEL DE ALMACÉN','PAINEL DE DEPÓSITO');
+      storage.setAttribute('aria-label',t('旧保管表示を調査','Inspect old storage display','Inspeccionar panel de almacén','Inspecionar painel de depósito','調查舊式保管顯示'));
+      storage.textContent = t('STORAGE / 旧保管表示','STORAGE DISPLAY','PANEL DE ALMACÉN','PAINEL DE DEPÓSITO','STORAGE / 舊式保管顯示');
       storage.hidden = !state.cargoShifted;
       storage.onclick = inspectCargoStorage;
       scene.appendChild(storage);
@@ -533,7 +538,7 @@
       const skip = document.createElement('button');
       skip.type = 'button';
       skip.className = 'cargo-motion-skip';
-      skip.textContent = t('移動演出を完了','Skip Motion','Saltar','Pular');
+      skip.textContent = t('移動演出を完了','Skip Motion','Saltar','Pular','略過移動演出');
       skip.hidden = true;
       skip.onclick = () => cargoMotionFinish?.();
       viewport.appendChild(skip);
@@ -548,26 +553,26 @@
       onScan:() => {
         if (id === 'arcade') {
           stageDialogue('ナナ', state.seen.has('hero-event')
-            ? t('「……端末の反応は安定しているよ。ほかの場所も調べてみよう。」','"...Terminal reading’s steady. Let’s check the rest of the floor."','"...La señal del terminal es estable. Revisemos el resto."','"...O sinal do terminal está estável. Vamos olhar o resto do lugar."')
+            ? t('「……端末の反応は安定しているよ。ほかの場所も調べてみよう。」','"...Terminal reading’s steady. Let’s check the rest of the floor."','"...La señal del terminal es estable. Revisemos el resto."','"...O sinal do terminal está estável. Vamos olhar o resto do lugar."','「……終端機的訊號很穩定。我們再去看看其他地方吧。」')
             : state.terminalPower
-              ? t('「……電源は届いてる。でも映像信号の経路に異常があるみたい。」','"...Power’s online, but something’s wrong with the video signal path."','"...Llega energía, pero falla la ruta de señal de video."','"...A energia está chegando, mas parece haver um problema no sinal de vídeo."')
-              : t('「……古い映像端末から微弱な反応がある。電源系統を確認してみよう。」','"...Faint reading from that old video terminal. Better check its power."','"...Hay una señal débil en el terminal de video. Revisemos la energía."','"...Tem um sinal fraco vindo daquele terminal de vídeo antigo. Vamos checar a energia."'));
+              ? t('「……電源は届いてる。でも映像信号の経路に異常があるみたい。」','"...Power’s online, but something’s wrong with the video signal path."','"...Llega energía, pero falla la ruta de señal de video."','"...A energia está chegando, mas parece haver um problema no sinal de vídeo."','「……電源已經通了，但影像訊號的路徑好像有異常。」')
+              : t('「……古い映像端末から微弱な反応がある。電源系統を確認してみよう。」','"...Faint reading from that old video terminal. Better check its power."','"...Hay una señal débil en el terminal de video. Revisemos la energía."','"...Tem um sinal fraco vindo daquele terminal de vídeo antigo. Vamos checar a energia."','「……那台老舊影像終端機傳來微弱的反應，我們確認一下供電系統吧。」'));
         } else if (id === 'freighter') {
           stageDialogue('ナナ', state.cargoShifted
             ? state.cargoStorageRead
-              ? t('「……旧い保管記録の解析は完了しているよ。」','"...We already analyzed the old storage log."','"...Ya analizamos el registro antiguo de almacén."','"...Já analisamos o registro antigo do depósito."')
-              : t('「……動いた積荷の奥に、まだ調べていない表示があるみたい。」','"...There’s an unchecked display behind the shifted cargo."','"...Hay un panel sin revisar detrás de la carga movida."','"...Tem um painel sem revisar atrás da carga que a gente moveu."')
+              ? t('「……旧い保管記録の解析は完了しているよ。」','"...We already analyzed the old storage log."','"...Ya analizamos el registro antiguo de almacén."','"...Já analisamos o registro antigo do depósito."','「……舊式保管紀錄已經解析完成了。」')
+              : t('「……動いた積荷の奥に、まだ調べていない表示があるみたい。」','"...There’s an unchecked display behind the shifted cargo."','"...Hay un panel sin revisar detrás de la carga movida."','"...Tem um painel sem revisar atrás da carga que a gente moveu."','「……移開的貨物後方，好像還有沒調查過的顯示面板。」')
             : state.seen.has('log') && state.seen.has('straps')
-              ? t('「……伝票と固定ベルトに、関係があるみたい。中央の制御盤を調べよう。」','"...The manifest and straps are connected. Check the center control panel."','"...El manifiesto y las correas coinciden. Revisa el panel central."','"...O manifesto e as cintas têm relação. Vamos olhar o painel central."')
-              : t('「……中央の積荷に固定機構の反応があるよ。周囲に記録が残っているかも。」','"...Picking up a restraint mechanism on the center crate. Look around for records."','"...Detecto un sistema de sujeción en la caja central. Busca registros cerca."','"...Detectei um mecanismo de trava na caixa central. Pode haver registros por perto."'));
+              ? t('「……伝票と固定ベルトに、関係があるみたい。中央の制御盤を調べよう。」','"...The manifest and straps are connected. Check the center control panel."','"...El manifiesto y las correas coinciden. Revisa el panel central."','"...O manifesto e as cintas têm relação. Vamos olhar o painel central."','「……貨物清單和固定帶之間好像有關聯，我們去調查中央的控制面板吧。」')
+              : t('「……中央の積荷に固定機構の反応があるよ。周囲に記録が残っているかも。」','"...Picking up a restraint mechanism on the center crate. Look around for records."','"...Detecto un sistema de sujeción en la caja central. Busca registros cerca."','"...Detectei um mecanismo de trava na caixa central. Pode haver registros por perto."','「……中央的貨物偵測到固定機構的反應，周圍說不定留著相關紀錄。」'));
         } else {
           const already = state.observationUnlocked;
           const one = state.seen.has('jacket') || state.seen.has('papers');
           stageDialogue('スキャン', already
-            ? t('作業記録の照合結果を保存済み。ほかにも小さな痕跡が残っている可能性があります。','Log match saved. Other small traces may still remain.','Cotejo guardado. Aún pueden quedar rastros en la cabina.','Conferência salva. Ainda podem existir pequenos vestígios na cabine.')
+            ? t('作業記録の照合結果を保存済み。ほかにも小さな痕跡が残っている可能性があります。','Log match saved. Other small traces may still remain.','Cotejo guardado. Aún pueden quedar rastros en la cabina.','Conferência salva. Ainda podem existir pequenos vestígios na cabine.','已儲存作業紀錄的比對結果。船艙內可能還留有其他細微痕跡。')
             : one
-              ? t('類似した管理表示を別の場所でも検出しています。','Matching maintenance label detected elsewhere in the cabin.','Se detecta una etiqueta similar en otro punto de la cabina.','Etiqueta de controle semelhante detectada em outro ponto da cabine.')
-              : t('未調査の反応を検出。回収品以外にも調査可能な対象があります。','Unchecked signals detected. Inspect beyond the salvage list too.','Señales sin revisar. Inspecciona más allá de la lista.','Sinais não verificados detectados. Inspecione além da lista também.'));
+              ? t('類似した管理表示を別の場所でも検出しています。','Matching maintenance label detected elsewhere in the cabin.','Se detecta una etiqueta similar en otro punto de la cabina.','Etiqueta de controle semelhante detectada em outro ponto da cabine.','在船艙另一處也偵測到相似的管理標示。')
+              : t('未調査の反応を検出。回収品以外にも調査可能な対象があります。','Unchecked signals detected. Inspect beyond the salvage list too.','Señales sin revisar. Inspecciona más allá de la lista.','Sinais não verificados detectados. Inspecione além da lista também.','偵測到尚未調查的反應。除了回收品之外，還有其他可調查的物件。'));
         }
       },
     });
@@ -592,31 +597,33 @@
     const state = st(id);
     if (id === 'prologue') syncPrologueObservation(state); // 旧セーブの解放フラグを維持
     const openingLine = locStage?.openingLine || (id === 'prologue' ? '「……磁気ブーツ、固定よし。小物は勝手に漂ってやがるな」' : '「回収対象を確認しろ。仕事を始めるぞ」');
-    root().innerHTML = `<div class="flow-wrap"><header class="flow-head"><div><div class="flow-brand">${t('回収屋エステバン','SALVAGER ESTEBAN','ESTEBAN EL RECUPERADOR','ESTEBAN, O RECUPERADOR')}</div><span class="flow-kicker">${stage.number} / ${stageTitle}</span></div><div class="flow-controls"><button class="flow-subaction" id="flowHint">${t('ヒント','Hints','Pistas','Pistas')}</button><button class="flow-subaction" id="flowJournal">${t('調査記録','Scan Log','Registro','Registro')}</button>${stageJumpButton()}</div></header><div class="flow-body"><div><div class="flow-location"><span>${t('LOCATION','LOCATION','SECTOR','SETOR')} / ${stageLocation}</span><span>${stage.number}</span></div><div class="flow-art${stage.art ? ' has-art' : ''}" ${stage.art ? `style="background-image:url('${publicImagePath(stage.art)}')"` : ''} aria-label="${stage.art ? t(`${stageLocation}の探索画像`,`Exploration scene: ${stageLocation}`,`Escena de exploración: ${stageLocation}`,`Cena de exploração: ${stageLocation}`) : 'Exploration view'}"><div class="flow-objective-banner">${t('OBJECTIVE','OBJECTIVE','OBJETIVO','OBJETIVO')} / ${id === 'prologue' ? t('輸送船内部を調査する','Search the transport cabin','Explora la cabina del transporte','Explore a cabine do transporte') : stageObjective}</div>${stage.hotspots.map(it => {
+    root().innerHTML = `<div class="flow-wrap"><header class="flow-head"><div><div class="flow-brand">${t('回収屋エステバン','SALVAGER ESTEBAN','ESTEBAN EL RECUPERADOR','ESTEBAN, O RECUPERADOR','回收屋艾斯特班')}</div><span class="flow-kicker">${stage.number} / ${stageTitle}</span></div><div class="flow-controls"><button class="flow-subaction" id="flowHint">${t('ヒント','Hints','Pistas','Pistas','提示')}</button><button class="flow-subaction" id="flowJournal">${t('調査記録','Scan Log','Registro','Registro','調查紀錄')}</button>${stageJumpButton()}</div></header><div class="flow-body"><div><div class="flow-location"><span>${t('LOCATION','LOCATION','SECTOR','SETOR','LOCATION')} / ${stageLocation}</span><span>${stage.number}</span></div><div class="flow-art${stage.art ? ' has-art' : ''}" ${stage.art ? `style="background-image:url('${publicImagePath(stage.art)}')"` : ''} aria-label="${stage.art ? t(`${stageLocation}の探索画像`,`Exploration scene: ${stageLocation}`,`Escena de exploración: ${stageLocation}`,`Cena de exploração: ${stageLocation}`,`${stageLocation}的探索畫面`) : 'Exploration view'}"><div class="flow-objective-banner">${t('OBJECTIVE','OBJECTIVE','OBJETIVO','OBJETIVO','OBJECTIVE')} / ${id === 'prologue' ? t('輸送船内部を調査する','Search the transport cabin','Explora la cabina del transporte','Explore a cabine do transporte','調查運輸船船艙內部') : stageObjective}</div>${stage.hotspots.map(it => {
       const label = hsTitle(id, it);
-      return `<button class="flow-hotspot${toolMarkerVisible(id, state, it) ? ' tool-pickup' : ''}${id === 'prologue' && it.id === 'locker-key' && !state.tools.has('lockerKey') && !state.unlocked ? ' floating-key-target' : ''}" data-target="${it.id}" aria-label="${label}" style="left:${it.x}%;top:${it.y}%;${it.w ? `width:${it.w}%;height:${it.h}%;` : ''}">${id === 'prologue' && it.id === 'locker-key' && !state.tools.has('lockerKey') && !state.unlocked ? '<img class="flow-floating-key" src="./prologue-locker-key.webp" alt="">' : ''}<span>${label}</span><small>${t('クリックして調査','Inspect','Inspeccionar','Inspecionar')}</small></button>`;
-    }).join('')}</div><div class="flow-dialogue" id="flowDialogue"><div class="flow-face esteban" aria-label="${t('エステバン','Esteban','Esteban','Esteban')}"></div><div class="flow-dialogue-copy"><p>${openingLine}</p></div></div></div><aside class="flow-side"><section class="flow-pane"><h2>${t('RECOVERY ORDER / 回収依頼','RECOVERY ORDER','ORDEN DE RECUPERACIÓN','ORDEM DE RECUPERAÇÃO')}</h2><p>${stageObjective}</p><p id="flowProgress"></p><button class="flow-action" id="flowReturn" disabled>${t('帰還する','Return','Volver','Retornar')}</button></section><section class="flow-pane"><h2>${t('CARGO / 回収袋','CARGO','CARGA','CARGA')}</h2><div id="flowCargo">${t('未回収','Empty','Vacío','Vazio')}</div><div id="flowTools"></div></section><section class="flow-pane"><h2>${t('SCAN LOG / 調査状況','SCAN LOG','REGISTRO','REGISTRO')}</h2><p id="flowScan">${t('調査した箇所：0','Scanned: 0','Inspeccionados: 0','Inspecionados: 0')}</p><p style="font-size:10px;color:#91a8b0">${t('画像内の物品を直接クリックして調査できます。','Click or tap objects in the scene to inspect them.','Haz clic o toca objetos en la escena para inspeccionarlos.','Clique ou toque nos objetos da cena para inspecioná-los.')}</p></section></aside></div></div><div class="flow-detail" id="flowDetail" hidden></div>`;
+      return `<button class="flow-hotspot${toolMarkerVisible(id, state, it) ? ' tool-pickup' : ''}${id === 'prologue' && it.id === 'locker-key' && !state.tools.has('lockerKey') && !state.unlocked ? ' floating-key-target' : ''}" data-target="${it.id}" aria-label="${label}" style="left:${it.x}%;top:${it.y}%;${it.w ? `width:${it.w}%;height:${it.h}%;` : ''}">${id === 'prologue' && it.id === 'locker-key' && !state.tools.has('lockerKey') && !state.unlocked ? '<img class="flow-floating-key" src="./prologue-locker-key.webp" alt="">' : ''}<span>${label}</span><small>${t('クリックして調査','Inspect','Inspeccionar','Inspecionar','點擊調查')}</small></button>`;
+    }).join('')}</div><div class="flow-dialogue" id="flowDialogue"><div class="flow-face esteban" aria-label="${t('エステバン','Esteban','Esteban','Esteban','艾斯特班')}"></div><div class="flow-dialogue-copy"><p>${openingLine}</p></div></div></div><aside class="flow-side"><section class="flow-pane"><h2>${t('RECOVERY ORDER / 回収依頼','RECOVERY ORDER','ORDEN DE RECUPERACIÓN','ORDEM DE RECUPERAÇÃO','RECOVERY ORDER / 回收委託')}</h2><p>${stageObjective}</p><p id="flowProgress"></p><button class="flow-action" id="flowReturn" disabled>${t('帰還する','Return','Volver','Retornar','歸艦')}</button></section><section class="flow-pane"><h2>${t('CARGO / 回収袋','CARGO','CARGA','CARGA','CARGO / 回收袋')}</h2><div id="flowCargo">${t('未回収','Empty','Vacío','Vazio','尚未回收')}</div><div id="flowTools"></div></section><section class="flow-pane"><h2>${t('SCAN LOG / 調査状況','SCAN LOG','REGISTRO','REGISTRO','SCAN LOG / 調查進度')}</h2><p id="flowScan">${t('調査した箇所：0','Scanned: 0','Inspeccionados: 0','Inspecionados: 0','已調查處：0')}</p><p style="font-size:10px;color:#91a8b0">${t('画像内の物品を直接クリックして調査できます。','Click or tap objects in the scene to inspect them.','Haz clic o toca objetos en la escena para inspeccionarlos.','Clique ou toque nos objetos da cena para inspecioná-los.','可直接點擊畫面中的物品進行調查。')}</p></section></aside></div></div><div class="flow-detail" id="flowDetail" hidden></div>`;
     if (id === 'prologue' || id === 'arcade' || id === 'freighter') mountExplorationCamera(id, stage, state);
     root().querySelectorAll('[data-target]').forEach(btn => btn.onclick = () => inspect(id, btn.dataset.target));
     document.getElementById('flowReturn').onclick = () => completeStage(id);
     document.getElementById('flowHint').onclick = () => showStageHint(id);
     document.getElementById('flowJournal').onclick = () => {
-      const category = id==='prologue'?t('IDENTIFICATION / 識別情報','IDENTIFICATION','IDENTIFICACIÓN','IDENTIFICAÇÃO'):id==='arcade'?t('SYSTEM REPAIR / 機械診断と復旧','SYSTEM REPAIR','REPARACIÓN DE SISTEMAS','REPARO DE SISTEMAS'):t('ENVIRONMENT / 環境と安全制御','ENVIRONMENT & SAFETY','ENTORNO Y SEGURIDAD','AMBIENTE E SEGURANÇA');
+      const category = id==='prologue'?t('IDENTIFICATION / 識別情報','IDENTIFICATION','IDENTIFICACIÓN','IDENTIFICAÇÃO','IDENTIFICATION / 識別資訊'):id==='arcade'?t('SYSTEM REPAIR / 機械診断と復旧','SYSTEM REPAIR','REPARACIÓN DE SISTEMAS','REPARO DE SISTEMAS','SYSTEM REPAIR / 機械診斷與修復'):t('ENVIRONMENT / 環境と安全制御','ENVIRONMENT & SAFETY','ENTORNO Y SEGURIDAD','AMBIENTE E SEGURANÇA','ENVIRONMENT / 環境與安全控制');
       const sep = isLatin() ? ', ' : '、';
       const foundList = [...state.found].map(key => {
         if (id==='prologue') return itemLabel('prologue', key, prologueItemArt[key]?.name || key);
         const hs = stage.hotspots.find(item => item.id === key);
         return hs ? hsCargo(id, hs) : key;
-      }).join(sep) || t('なし','None','Ninguno','Nenhum');
-      const seenList = journalSeenLabels(id,state).join(sep) || t('なし','None','Ninguno','Nenhum');
-      const journal = isPtBr()
-        ? `<div class="flow-journal-category">${category}</div>Inspecionado: ${seenList}<br>Coletado: ${foundList}${id==='prologue' ? `<br>Registro extra "Registro de serviço": ${state.observationUnlocked?'Restaurado. A etiqueta da jaqueta e os registros correspondem à mesma baia. Dono desconhecido.':'Não encontrado'}` : ''}${id==='arcade' ? `<br>Terminal de vídeo: ${state.seen.has('hero-event')?'Reparado e reproduzido':state.terminalReady?'Reparado — pronto para reproduzir':state.terminalSignalFixed?'Sinal reparado':state.terminalDiagnosed?'Energia OK — falha no sinal':state.terminalPower?'Célula instalada':'Sem energia'}` : ''}${id==='freighter' ? `<br>Opcional "Controle de carga": ${state.cargoShifted?'Concluído. Caixa central deslocada com segurança.':`Pendente (Manifesto: ${state.seen.has('log')?'Visto':'Não visto'} / Cintas: ${state.seen.has('straps')?'Vistas':'Não vistas'}). Opcional.`}<br>Painel de depósito: ${state.cargoStorageRead?'Analisado. O registro antigo separava posição e travamento.':state.cargoShifted?'Disponível para inspeção':'Oculto atrás da caixa'}${state.seen.has('letter-event')?'<div class="flow-journal-letter">Carta: Envelope fora da lista encontrado. Nana não para de pensar nele.</div>':''}` : ''}`
-        : isEs()
-          ? `<div class="flow-journal-category">${category}</div>Inspeccionado: ${seenList}<br>Recogido: ${foundList}${id==='prologue' ? `<br>Registro extra «Registro de servicio»: ${state.observationUnlocked?'Restaurado. La etiqueta de la chaqueta y los registros coinciden en la misma bahía. Dueño desconocido.':'Sin hallar'}` : ''}${id==='arcade' ? `<br>Terminal de video: ${state.seen.has('hero-event')?'Reparado y reproducido':state.terminalReady?'Reparado — listo para reproducir':state.terminalSignalFixed?'Señal reparada':state.terminalDiagnosed?'Energía OK — fallo de señal':state.terminalPower?'Celda instalada':'Sin energía'}` : ''}${id==='freighter' ? `<br>Opcional «Control de carga»: ${state.cargoShifted?'Completo. Caja central desplazada sin daño.':`Incompleto (Manifiesto: ${state.seen.has('log')?'Visto':'Sin ver'} / Correas: ${state.seen.has('straps')?'Vistas':'Sin ver'}). Opcional.`}<br>Panel de almacén: ${state.cargoStorageRead?'Analizado. El registro antiguo separaba ubicación y sujeción.':state.cargoShifted?'Disponible para revisar':'Oculto tras la caja'}${state.seen.has('letter-event')?'<div class="flow-journal-letter">Carta: Sobre fuera de lista hallado. Nana no deja de pensar en él.</div>':''}` : ''}`
-          : isEn()
-            ? `<div class="flow-journal-category">${category}</div>Inspected: ${seenList}<br>Recovered: ${foundList}${id==='prologue' ? `<br>Extra Log “Leftover Duty Log”: ${state.observationUnlocked?'Restored. Matching the jacket ID tag with the drifting duty logs linked them to the same bay. Owner unknown.':'Not yet found'}` : ''}${id==='arcade' ? `<br>Video Terminal: ${state.seen.has('hero-event')?'Restored & played':state.terminalReady?'Repaired — ready to play':state.terminalSignalFixed?'Signal link repaired':state.terminalDiagnosed?'Power OK — video signal fault':state.terminalPower?'Power cell installed':'Offline'}` : ''}${id==='freighter' ? `<br>Optional “Cargo Safety Control”: ${state.cargoShifted?'Complete. Safely shifted the center crate.':`Incomplete (Manifest: ${state.seen.has('log')?'Checked':'Unchecked'} / Straps: ${state.seen.has('straps')?'Checked':'Unchecked'}). Optional.`}<br>Old Storage Display: ${state.cargoStorageRead?'Analyzed. Legacy cargo logs tracked storage slots and restraints separately.':state.cargoShifted?'Available to inspect':'Hidden behind the crate'}${state.seen.has('letter-event')?'<div class="flow-journal-letter">Letter: Unlisted envelope discovered. Nana can’t stop thinking about it.</div>':''}` : ''}`
-            : `<div class="flow-journal-category">${category}</div>調査済み：${seenList}<br>回収品：${foundList}${id==='prologue' ? `<br>補足記録「残された作業記録」：${state.observationUnlocked?'復元済み。作業服の識別表示と漂う勤務書類を照合すると、同じ保管区画に関係する記録が見つかった。持ち主の身元は未確定。':'未発見'}` : ''}${id==='arcade' ? `<br>映像端末：${state.seen.has('hero-event')?'復旧・再生済み':state.terminalReady?'修理完了・再生待ち':state.terminalSignalFixed?'信号接続を修復済み':state.terminalDiagnosed?'電源は正常・映像信号に異常':state.terminalPower?'電源セルを接続済み':'未起動'}` : ''}${id==='freighter' ? `<br>補足調査「貨物区画の安全制御」：${state.cargoShifted?'完了。固定された積荷の一部を安全にずらした。':`未完了（伝票：${state.seen.has('log')?'確認済み':'未確認'}／固定ベルト：${state.seen.has('straps')?'確認済み':'未確認'}）。任意調査。`}<br>旧保管表示：${state.cargoStorageRead?'解析済み。旧式の貨物管理では保管位置と固定状態を別々に記録していた。':state.cargoShifted?'調査可能（未解析）':'積荷の奥に隠れている'}${state.seen.has('letter-event')?'<div class="flow-journal-letter">手紙：依頼品外の封筒を発見。記録とは別に、ナナが気にかけている。</div>':''}` : ''}`;
-      detail(t('調査記録','Scan Log','Registro','Registro'), journal, [{ label: t('探索に戻る','Back','Volver','Voltar'), run: closeDetail }]);
+      }).join(sep) || t('なし','None','Ninguno','Nenhum','無');
+      const seenList = journalSeenLabels(id,state).join(sep) || t('なし','None','Ninguno','Nenhum','無');
+      const journal = isZhTw()
+        ? `<div class="flow-journal-category">${category}</div>已調查：${seenList}<br>已回收：${foundList}${id==='prologue' ? `<br>補充紀錄「遺留的作業紀錄」：${state.observationUnlocked?'已復原。比對工作服識別標示與漂浮勤務文件後，發現兩者指向同一保管區域。物主身分不明。':'尚未發現'}` : ''}${id==='arcade' ? `<br>影像終端機：${state.seen.has('hero-event')?'已修復並播放':state.terminalReady?'修理完成・等待播放':state.terminalSignalFixed?'已修復訊號接點':state.terminalDiagnosed?'電源正常・影像訊號異常':state.terminalPower?'已安裝電源電池':'尚未啟動'}` : ''}${id==='freighter' ? `<br>補充調查「貨艙區安全控制」：${state.cargoShifted?'已完成。已安全移開部分固定的貨物。':`未完成（貨物清單：${state.seen.has('log')?'已確認':'未確認'}／固定帶：${state.seen.has('straps')?'已確認':'未確認'}）。此為自由調查。`}<br>舊式保管顯示：${state.cargoStorageRead?'已解析。舊式貨物管理系統將保管位置與固定狀態分開記錄。':state.cargoShifted?'可調查（尚未解析）':'藏於貨物後方'}${state.seen.has('letter-event')?'<div class="flow-journal-letter">信件：發現委託品以外的信封。娜娜似乎相當在意。</div>':''}` : ''}`
+        : isPtBr()
+          ? `<div class="flow-journal-category">${category}</div>Inspecionado: ${seenList}<br>Coletado: ${foundList}${id==='prologue' ? `<br>Registro extra "Registro de serviço": ${state.observationUnlocked?'Restaurado. A etiqueta da jaqueta e os registros correspondem à mesma baia. Dono desconhecido.':'Não encontrado'}` : ''}${id==='arcade' ? `<br>Terminal de vídeo: ${state.seen.has('hero-event')?'Reparado e reproduzido':state.terminalReady?'Reparado — pronto para reproduzir':state.terminalSignalFixed?'Sinal reparado':state.terminalDiagnosed?'Energia OK — falha no sinal':state.terminalPower?'Célula instalada':'Sem energia'}` : ''}${id==='freighter' ? `<br>Opcional "Controle de carga": ${state.cargoShifted?'Concluído. Caixa central deslocada com segurança.':`Pendente (Manifesto: ${state.seen.has('log')?'Visto':'Não visto'} / Cintas: ${state.seen.has('straps')?'Vistas':'Não vistas'}). Opcional.`}<br>Painel de depósito: ${state.cargoStorageRead?'Analisado. O registro antigo separava posição e travamento.':state.cargoShifted?'Disponível para inspeção':'Oculto atrás da caixa'}${state.seen.has('letter-event')?'<div class="flow-journal-letter">Carta: Envelope fora da lista encontrado. Nana não para de pensar nele.</div>':''}` : ''}`
+          : isEs()
+            ? `<div class="flow-journal-category">${category}</div>Inspeccionado: ${seenList}<br>Recogido: ${foundList}${id==='prologue' ? `<br>Registro extra «Registro de servicio»: ${state.observationUnlocked?'Restaurado. La etiqueta de la chaqueta y los registros coinciden en la misma bahía. Dueño desconocido.':'Sin hallar'}` : ''}${id==='arcade' ? `<br>Terminal de video: ${state.seen.has('hero-event')?'Reparado y reproducido':state.terminalReady?'Reparado — listo para reproducir':state.terminalSignalFixed?'Señal reparada':state.terminalDiagnosed?'Energía OK — fallo de señal':state.terminalPower?'Celda instalada':'Sin energía'}` : ''}${id==='freighter' ? `<br>Opcional «Control de carga»: ${state.cargoShifted?'Completo. Caja central desplazada sin daño.':`Incompleto (Manifiesto: ${state.seen.has('log')?'Visto':'Sin ver'} / Correas: ${state.seen.has('straps')?'Vistas':'Sin ver'}). Opcional.`}<br>Panel de almacén: ${state.cargoStorageRead?'Analizado. El registro antiguo separaba ubicación y sujeción.':state.cargoShifted?'Disponible para revisar':'Oculto tras la caja'}${state.seen.has('letter-event')?'<div class="flow-journal-letter">Carta: Sobre fuera de lista hallado. Nana no deja de pensar en él.</div>':''}` : ''}`
+            : isEn()
+              ? `<div class="flow-journal-category">${category}</div>Inspected: ${seenList}<br>Recovered: ${foundList}${id==='prologue' ? `<br>Extra Log “Leftover Duty Log”: ${state.observationUnlocked?'Restored. Matching the jacket ID tag with the drifting duty logs linked them to the same bay. Owner unknown.':'Not yet found'}` : ''}${id==='arcade' ? `<br>Video Terminal: ${state.seen.has('hero-event')?'Restored & played':state.terminalReady?'Repaired — ready to play':state.terminalSignalFixed?'Signal link repaired':state.terminalDiagnosed?'Power OK — video signal fault':state.terminalPower?'Power cell installed':'Offline'}` : ''}${id==='freighter' ? `<br>Optional “Cargo Safety Control”: ${state.cargoShifted?'Complete. Safely shifted the center crate.':`Incomplete (Manifest: ${state.seen.has('log')?'Checked':'Unchecked'} / Straps: ${state.seen.has('straps')?'Checked':'Unchecked'}). Optional.`}<br>Old Storage Display: ${state.cargoStorageRead?'Analyzed. Legacy cargo logs tracked storage slots and restraints separately.':state.cargoShifted?'Available to inspect':'Hidden behind the crate'}${state.seen.has('letter-event')?'<div class="flow-journal-letter">Letter: Unlisted envelope discovered. Nana can’t stop thinking about it.</div>':''}` : ''}`
+              : `<div class="flow-journal-category">${category}</div>調査済み：${seenList}<br>回収品：${foundList}${id==='prologue' ? `<br>補足記録「残された作業記録」：${state.observationUnlocked?'復元済み。作業服の識別表示と漂う勤務書類を照合すると、同じ保管区画に関係する記録が見つかった。持ち主の身元は未確定。':'未発見'}` : ''}${id==='arcade' ? `<br>映像端末：${state.seen.has('hero-event')?'復旧・再生済み':state.terminalReady?'修理完了・再生待ち':state.terminalSignalFixed?'信号接続を修復済み':state.terminalDiagnosed?'電源は正常・映像信号に異常':state.terminalPower?'電源セルを接続済み':'未起動'}` : ''}${id==='freighter' ? `<br>補足調査「貨物区画の安全制御」：${state.cargoShifted?'完了。固定された積荷の一部を安全にずらした。':`未完了（伝票：${state.seen.has('log')?'確認済み':'未確認'}／固定ベルト：${state.seen.has('straps')?'確認済み':'未確認'}）。任意調査。`}<br>旧保管表示：${state.cargoStorageRead?'解析済み。旧式の貨物管理では保管位置と固定状態を別々に記録していた。':state.cargoShifted?'調査可能（未解析）':'積荷の奥に隠れている'}${state.seen.has('letter-event')?'<div class="flow-journal-letter">手紙：依頼品外の封筒を発見。記録とは別に、ナナが気にかけている。</div>':''}` : ''}`;
+      detail(t('調査記録','Scan Log','Registro','Registro','調查紀錄'), journal, [{ label: t('探索に戻る','Back','Volver','Voltar','返回探索'), run: closeDetail }]);
     };
     updateStage(id);
     saveProgress('stage');
@@ -627,28 +634,30 @@
     // 手紙の発見後は技術的な解析表示を控えめにし、既存の会話を中心にする。
     root()?.classList.toggle('letter-discovered', id === 'freighter' && state.seen.has('letter-event'));
     const done = stage.required.filter(key => state.found.has(key)).length;
-    document.getElementById('flowProgress').textContent = isPtBr()
-      ? `Itens ${done} / ${stage.required.length}${id === 'arcade' ? ` · Terminal ${state.seen.has('hero-event') ? 'Pronto' : 'Pendente'}` : ''}${id === 'freighter' ? ` · Carta ${state.seen.has('letter-event') ? 'Encontrada' : 'Pendente'}` : ''}`
-      : isEs()
-        ? `Objetos ${done} / ${stage.required.length}${id === 'arcade' ? ` · Terminal ${state.seen.has('hero-event') ? 'Listo' : 'Pendiente'}` : ''}${id === 'freighter' ? ` · Carta ${state.seen.has('letter-event') ? 'Hallada' : 'Sin hallar'}` : ''}`
-        : isEn()
-          ? `Salvage ${done} / ${stage.required.length}${id === 'arcade' ? ` · Terminal ${state.seen.has('hero-event') ? 'Done' : 'Pending'}` : ''}${id === 'freighter' ? ` · Letter ${state.seen.has('letter-event') ? 'Found' : 'Unfound'}` : ''}`
-          : `回収品 ${done} / ${stage.required.length}${id === 'arcade' ? ` ・ 映像端末 ${state.seen.has('hero-event') ? '調査済み' : '未調査'}` : ''}${id === 'freighter' ? ` ・ 手紙 ${state.seen.has('letter-event') ? '発見済み' : '未発見'}` : ''}`;
+    document.getElementById('flowProgress').textContent = isZhTw()
+      ? `回收品 ${done} / ${stage.required.length}${id === 'arcade' ? ` ・ 影像終端機 ${state.seen.has('hero-event') ? '已調查' : '未調查'}` : ''}${id === 'freighter' ? ` ・ 信件 ${state.seen.has('letter-event') ? '已發現' : '未發現'}` : ''}`
+      : isPtBr()
+        ? `Itens ${done} / ${stage.required.length}${id === 'arcade' ? ` · Terminal ${state.seen.has('hero-event') ? 'Pronto' : 'Pendente'}` : ''}${id === 'freighter' ? ` · Carta ${state.seen.has('letter-event') ? 'Encontrada' : 'Pendente'}` : ''}`
+        : isEs()
+          ? `Objetos ${done} / ${stage.required.length}${id === 'arcade' ? ` · Terminal ${state.seen.has('hero-event') ? 'Listo' : 'Pendiente'}` : ''}${id === 'freighter' ? ` · Carta ${state.seen.has('letter-event') ? 'Hallada' : 'Sin hallar'}` : ''}`
+          : isEn()
+            ? `Salvage ${done} / ${stage.required.length}${id === 'arcade' ? ` · Terminal ${state.seen.has('hero-event') ? 'Done' : 'Pending'}` : ''}${id === 'freighter' ? ` · Letter ${state.seen.has('letter-event') ? 'Found' : 'Unfound'}` : ''}`
+            : `回収品 ${done} / ${stage.required.length}${id === 'arcade' ? ` ・ 映像端末 ${state.seen.has('hero-event') ? '調査済み' : '未調査'}` : ''}${id === 'freighter' ? ` ・ 手紙 ${state.seen.has('letter-event') ? '発見済み' : '未発見'}` : ''}`;
     if (id === 'prologue' || id === 'arcade') {
       const artwork = id === 'arcade' ? arcadeItemArt : prologueItemArt;
       document.getElementById('flowCargo').innerHTML = `<div class="flow-inventory">${stage.required.map(key => {
         const label = itemLabel(id, key, artwork[key].name);
-        return state.found.has(key) ? `<div class="flow-cargo-slot" title="${label}">${itemPicture(key, id)}<small>${label}</small></div>` : `<div class="flow-cargo-slot empty" aria-label="${t('空きスロット','Empty slot','Ranura vacía','Espaço vazio')}">＋</div>`;
+        return state.found.has(key) ? `<div class="flow-cargo-slot" title="${label}">${itemPicture(key, id)}<small>${label}</small></div>` : `<div class="flow-cargo-slot empty" aria-label="${t('空きスロット','Empty slot','Ranura vacía','Espaço vazio','空格')}">＋</div>`;
       }).join('')}</div>`;
     } else if (id === 'freighter') {
       document.getElementById('flowCargo').innerHTML = `<div class="flow-inventory">${stage.required.map(key => {
         const label = itemLabel('freighter', key, freighterItemArt[key].name);
-        return state.found.has(key) ? `<div class="flow-cargo-slot" title="${label}">${itemPicture(key, id)}<small>${label}</small></div>` : `<div class="flow-cargo-slot empty" aria-label="${t('空きスロット','Empty slot','Ranura vacía','Espaço vazio')}">＋</div>`;
-      }).join('')}</div>${state.seen.has('letter-event') ? `<p class="flow-story-cargo">${t('重要品：未配達の手紙（依頼品外）','Key Item: Undelivered Letter (off-manifest)','Objeto clave: Carta sin entregar (fuera de lista)','Item-chave: Carta não entregue (fora da lista)')}</p>` : ''}`;
-    } else document.getElementById('flowCargo').textContent = [...state.found].join(isLatin() ? ', ' : '、') || t('未回収','Empty','Vacío','Vazio');
+        return state.found.has(key) ? `<div class="flow-cargo-slot" title="${label}">${itemPicture(key, id)}<small>${label}</small></div>` : `<div class="flow-cargo-slot empty" aria-label="${t('空きスロット','Empty slot','Ranura vacía','Espaço vazio','空格')}">＋</div>`;
+      }).join('')}</div>${state.seen.has('letter-event') ? `<p class="flow-story-cargo">${t('重要品：未配達の手紙（依頼品外）','Key Item: Undelivered Letter (off-manifest)','Objeto clave: Carta sin entregar (fuera de lista)','Item-chave: Carta não entregue (fora da lista)','重要物品：尚未送達的信（非委託品）')}</p>` : ''}`;
+    } else document.getElementById('flowCargo').textContent = [...state.found].join(isLatin() ? ', ' : '、') || t('未回収','Empty','Vacío','Vazio','尚未回收');
     const discoveredStorage = id === 'freighter' && !!state.cargoShifted;
     const scannedCount = stage.hotspots.filter(h => state.seen.has(h.id)).length + (discoveredStorage && state.cargoStorageRead ? 1 : 0);
-    document.getElementById('flowScan').textContent = t(`調査した箇所：${scannedCount} / ${stage.hotspots.length + (discoveredStorage ? 1 : 0)}`,`Scanned: ${scannedCount} / ${stage.hotspots.length + (discoveredStorage ? 1 : 0)}`,`Inspeccionados: ${scannedCount} / ${stage.hotspots.length + (discoveredStorage ? 1 : 0)}`,`Inspecionados: ${scannedCount} / ${stage.hotspots.length + (discoveredStorage ? 1 : 0)}`);
+    document.getElementById('flowScan').textContent = t(`調査した箇所：${scannedCount} / ${stage.hotspots.length + (discoveredStorage ? 1 : 0)}`,`Scanned: ${scannedCount} / ${stage.hotspots.length + (discoveredStorage ? 1 : 0)}`,`Inspeccionados: ${scannedCount} / ${stage.hotspots.length + (discoveredStorage ? 1 : 0)}`,`Inspecionados: ${scannedCount} / ${stage.hotspots.length + (discoveredStorage ? 1 : 0)}`,`已調查處：${scannedCount} / ${stage.hotspots.length + (discoveredStorage ? 1 : 0)}`);
     if (id === 'freighter') {
       const scene = root().querySelector('.flow-camera-scene');
       scene?.classList.toggle('cargo-shifted', !!state.cargoShifted);
@@ -683,35 +692,35 @@
 
   function getStageHint(id) {
     const state = st(id);
-    if (isStageReady(id)) return t('回収と必要な調査はすべて完了した。右の「帰還する」から次へ進もう。','All required salvage and checks are done. Hit “Return” on the right to move on.','Todo está listo. Pulsa «Volver» a la derecha para seguir.','Tudo concluído. Clique em "Retornar" à direita para prosseguir.');
+    if (isStageReady(id)) return t('回収と必要な調査はすべて完了した。右の「帰還する」から次へ進もう。','All required salvage and checks are done. Hit “Return” on the right to move on.','Todo está listo. Pulsa «Volver» a la derecha para seguir.','Tudo concluído. Clique em "Retornar" à direita para prosseguir.','回收與必要調查都已完成，點擊右側的「歸艦」前往下一段吧。');
     if (id === 'prologue') {
-      if (!state.found.has('shoe') && !state.unlocked && !state.tools.has('lockerKey')) return t('ロッカーは施錠されている。近くの宙を漂う鍵を探そう。','The locker’s locked. Look for a key floating nearby.','El casillero tiene llave. Busca una llave flotando cerca.','O armário está trancado. Procure uma chave flutuando por perto.');
-      if (!state.found.has('shoe') && !state.unlocked) return t('古い鍵を手に入れた。ロッカーを調べて使ってみよう。','You have the old key. Check the locker to use it.','Tienes la llave antigua. Revisa el casillero para usarla.','Você pegou a chave antiga. Verifique o armário para usá-la.');
-      if (!state.found.has('shoe')) return t('開いたロッカーの奥に残されたものを調べよう。','Look inside the open locker.','Revisa el fondo del casillero abierto.','Olhe o que ficou no fundo do armário aberto.');
-      return t('机の上のオレンジ色のノートを調べて、回収しよう。','Check the orange notebook on the desk and take it.','Revisa el cuaderno naranja del escritorio y recógelo.','Inspecione o caderno laranja na mesa e colete-o.');
+      if (!state.found.has('shoe') && !state.unlocked && !state.tools.has('lockerKey')) return t('ロッカーは施錠されている。近くの宙を漂う鍵を探そう。','The locker’s locked. Look for a key floating nearby.','El casillero tiene llave. Busca una llave flotando cerca.','O armário está trancado. Procure uma chave flutuando por perto.','置物櫃上鎖了，找找附近漂浮在空中的鑰匙吧。');
+      if (!state.found.has('shoe') && !state.unlocked) return t('古い鍵を手に入れた。ロッカーを調べて使ってみよう。','You have the old key. Check the locker to use it.','Tienes la llave antigua. Revisa el casillero para usarla.','Você pegou a chave antiga. Verifique o armário para usá-la.','拿到舊鑰匙了，去調查置物櫃試著開鎖吧。');
+      if (!state.found.has('shoe')) return t('開いたロッカーの奥に残されたものを調べよう。','Look inside the open locker.','Revisa el fondo del casillero abierto.','Olhe o que ficou no fundo do armário aberto.','看看打開的置物櫃深處留著什麼東西。');
+      return t('机の上のオレンジ色のノートを調べて、回収しよう。','Check the orange notebook on the desk and take it.','Revisa el cuaderno naranja del escritorio y recógelo.','Inspecione o caderno laranja na mesa e colete-o.','調查桌上的橘色筆記本並回收吧。');
     }
     if (id === 'arcade') {
-      if (!state.seen.has('hero-event') && !state.terminalPower && !state.tools.has('powerCell')) return t('映像端末は動かない。空中に浮かぶ予備電源セルを探そう。','The video terminal’s dead. Find the spare power cell floating in the room.','El terminal de video no enciende. Busca la celda de energía flotando.','O terminal de vídeo não liga. Procure a célula de energia flutuando.');
-      if (!state.seen.has('hero-event') && !state.terminalPower) return t('道具欄で予備電源セルを選び、壁の古い映像端末を調べよう。','Select the Spare Power Cell in Tools, then click the old video terminal on the wall.','Elige la celda de energía en Herramientas y toca el terminal de video.','Selecione a célula de energia em Ferramentas e toque no terminal de vídeo.');
-      if (!state.seen.has('hero-event') && state.terminalReady) return t('端末の復旧が完了した。映像端末から古い映像を再生しよう。','Terminal’s back online. Play the old video from the terminal.','El terminal volvió en línea. Reproduce el video antiguo.','O terminal voltou ao ar. Reproduza o vídeo antigo.');
-      if (!state.seen.has('hero-event') && !state.terminalDiagnosed) return t('電源が戻った端末を調べ、診断情報から原因を確かめよう。','Inspect the powered terminal and run diagnostics to find the fault.','Revisa el terminal con energía y ejecuta un diagnóstico.','Inspecione o terminal energizado e faça o diagnóstico para achar a falha.');
-      if (!state.seen.has('hero-event') && !state.terminalStandby && !state.terminalSignalFixed) return t('通電中は接続部を修理できない。端末を待機状態に切り替えよう。','Can’t repair a live link. Switch the terminal to Standby first.','No se puede reparar con corriente. Cambia el terminal a modo espera.','Não dá para reparar com corrente ativa. Coloque o terminal em Espera primeiro.');
-      if (!state.seen.has('hero-event') && !state.terminalSignalFixed) return t('待機状態で異常のある映像信号の接続を復旧しよう。','While in Standby, repair the faulty video signal link.','En modo espera, repara la conexión de señal de video.','Em modo de espera, repare a conexão do sinal de vídeo.');
-      if (!state.seen.has('hero-event')) return t('信号が回復した。通電テストで画面を起動しよう。','Signal’s restored. Run the Power Test to bring the screen up.','Señal restaurada. Ejecuta la prueba de energía para encenderla.','Sinal restaurado. Faça o teste de energia para ligar a tela.');
+      if (!state.seen.has('hero-event') && !state.terminalPower && !state.tools.has('powerCell')) return t('映像端末は動かない。空中に浮かぶ予備電源セルを探そう。','The video terminal’s dead. Find the spare power cell floating in the room.','El terminal de video no enciende. Busca la celda de energía flotando.','O terminal de vídeo não liga. Procure a célula de energia flutuando.','影像終端機沒有動靜，先找找漂浮在空中的備用電源電池吧。');
+      if (!state.seen.has('hero-event') && !state.terminalPower) return t('道具欄で予備電源セルを選び、壁の古い映像端末を調べよう。','Select the Spare Power Cell in Tools, then click the old video terminal on the wall.','Elige la celda de energía en Herramientas y toca el terminal de video.','Selecione a célula de energia em Ferramentas e toque no terminal de vídeo.','在道具欄選擇備用電源電池後，再調查牆上的老舊影像終端機吧。');
+      if (!state.seen.has('hero-event') && state.terminalReady) return t('端末の復旧が完了した。映像端末から古い映像を再生しよう。','Terminal’s back online. Play the old video from the terminal.','El terminal volvió en línea. Reproduce el video antiguo.','O terminal voltou ao ar. Reproduza o vídeo antigo.','終端機已經修復完成，透過影像終端機播放老舊影像吧。');
+      if (!state.seen.has('hero-event') && !state.terminalDiagnosed) return t('電源が戻った端末を調べ、診断情報から原因を確かめよう。','Inspect the powered terminal and run diagnostics to find the fault.','Revisa el terminal con energía y ejecuta un diagnóstico.','Inspecione o terminal energizado e faça o diagnóstico para achar a falha.','調查已恢復供電的終端機，透過診斷資訊找出故障原因。');
+      if (!state.seen.has('hero-event') && !state.terminalStandby && !state.terminalSignalFixed) return t('通電中は接続部を修理できない。端末を待機状態に切り替えよう。','Can’t repair a live link. Switch the terminal to Standby first.','No se puede reparar con corriente. Cambia el terminal a modo espera.','Não dá para reparar com corrente ativa. Coloque o terminal em Espera primeiro.','通電中無法修理接點，請先將終端機切換為待機狀態。');
+      if (!state.seen.has('hero-event') && !state.terminalSignalFixed) return t('待機状態で異常のある映像信号の接続を復旧しよう。','While in Standby, repair the faulty video signal link.','En modo espera, repara la conexión de señal de video.','Em modo de espera, repare a conexão do sinal de vídeo.','在待機狀態下，修復異常的影像訊號接點吧。');
+      if (!state.seen.has('hero-event')) return t('信号が回復した。通電テストで画面を起動しよう。','Signal’s restored. Run the Power Test to bring the screen up.','Señal restaurada. Ejecuta la prueba de energía para encenderla.','Sinal restaurado. Faça o teste de energia para ligar a tela.','訊號已恢復，執行通電測試啟動畫面吧。');
       const missing = stages.arcade.hotspots.filter(h => h.collect && !state.found.has(h.id)).map(h => hsCargo('arcade', h));
-      return isPtBr() ? `Vídeo assistido. Falta coletar: ${missing.join(', ')}.` : isEs() ? `Video visto. Falta recoger: ${missing.join(', ')}.` : isEn() ? `Video’s done. Still need to recover: ${missing.join(', ')}.` : `映像は見つかった。残る回収品は「${missing.join('・')}」だ。`;
+      return isZhTw() ? `影像已看完，剩下的回收品是「${missing.join('、')}」。` : isPtBr() ? `Vídeo assistido. Falta coletar: ${missing.join(', ')}.` : isEs() ? `Video visto. Falta recoger: ${missing.join(', ')}.` : isEn() ? `Video’s done. Still need to recover: ${missing.join(', ')}.` : `映像は見つかった。残る回収品は「${missing.join('・')}」だ。`;
     }
     const missing = stages.freighter.hotspots.filter(h => h.collect && !state.found.has(h.id)).map(h => hsCargo('freighter', h));
     if (!state.seen.has('letter-story')) {
-      if (!state.tools.has('brokenCard') && !state.tools.has('repairedCard')) return t('貨物室に漂う古い認証カードを探そう。','Look for the old access card floating in the cargo bay.','Busca la tarjeta de acceso flotando en la bodega.','Procure o cartão de acesso antigo flutuando no porão de carga.');
-      if (!state.tools.has('circuitPart') && !state.tools.has('repairedCard')) return t('認証カードが壊れている。別の場所で修理用回路部品を探そう。','The access card’s damaged. Look elsewhere for a repair circuit part.','La tarjeta está dañada. Busca una pieza de circuito en otro lugar.','O cartão está danificado. Procure uma peça de circuito em outro lugar.');
-      if (state.tools.has('brokenCard') && state.tools.has('circuitPart')) return t('道具欄の「組み合わせる」でカードを修復しよう。','Use “Combine” in Tools to repair the access card.','Usa «Combinar» en Herramientas para reparar la tarjeta.','Use "Combinar" em Ferramentas para consertar o cartão.');
-      if (!state.unlocked) return t('修復したカードを道具欄で選び、貨物ケースを調べよう。','Select the repaired card in Tools, then click the cargo case.','Elige la tarjeta reparada en Herramientas y toca la caja de carga.','Selecione o cartão reparado em Ferramentas e toque na caixa de carga.');
-      if (!state.seen.has('letter-event')) return t('開いた貨物ケースに古い封筒が残されている。','An old envelope is tucked inside the open cargo case.','Hay un sobre antiguo dentro de la caja de carga abierta.','Há um envelope antigo dentro da caixa de carga aberta.');
-      if (missing.length) return isPtBr() ? `Carta encontrada. Falta coletar: ${missing.join(', ')}.` : isEs() ? `Carta hallada. Falta recoger: ${missing.join(', ')}.` : isEn() ? `Letter found. Still need to salvage: ${missing.join(', ')}.` : `手紙は発見した。依頼品「${missing.join('・')}」の回収を続けよう。`;
-      return t('依頼品は揃った。ナナと手紙について確認しよう。','All manifest items secured. Talk with Nana about the letter.','Todo listo. Habla con Nana sobre la carta.','Todos os itens da lista foram coletados. Converse com a Nana sobre a carta.');
+      if (!state.tools.has('brokenCard') && !state.tools.has('repairedCard')) return t('貨物室に漂う古い認証カードを探そう。','Look for the old access card floating in the cargo bay.','Busca la tarjeta de acceso flotando en la bodega.','Procure o cartão de acesso antigo flutuando no porão de carga.','找找漂浮在貨艙中的老舊認證卡吧。');
+      if (!state.tools.has('circuitPart') && !state.tools.has('repairedCard')) return t('認証カードが壊れている。別の場所で修理用回路部品を探そう。','The access card’s damaged. Look elsewhere for a repair circuit part.','La tarjeta está dañada. Busca una pieza de circuito en otro lugar.','O cartão está danificado. Procure uma peça de circuito em outro lugar.','認證卡損壞了，到別處找找維修用電路零件吧。');
+      if (state.tools.has('brokenCard') && state.tools.has('circuitPart')) return t('道具欄の「組み合わせる」でカードを修復しよう。','Use “Combine” in Tools to repair the access card.','Usa «Combinar» en Herramientas para reparar la tarjeta.','Use "Combinar" em Ferramentas para consertar o cartão.','點選道具欄的「組合」來修復認證卡吧。');
+      if (!state.unlocked) return t('修復したカードを道具欄で選び、貨物ケースを調べよう。','Select the repaired card in Tools, then click the cargo case.','Elige la tarjeta reparada en Herramientas y toca la caja de carga.','Selecione o cartão reparado em Ferramentas e toque na caixa de carga.','在道具欄選擇修復好的認證卡，再去調查貨物箱吧。');
+      if (!state.seen.has('letter-event')) return t('開いた貨物ケースに古い封筒が残されている。','An old envelope is tucked inside the open cargo case.','Hay un sobre antiguo dentro de la caja de carga abierta.','Há um envelope antigo dentro da caixa de carga aberta.','打開的貨物箱裡留著一個老舊信封。');
+      if (missing.length) return isZhTw() ? `已經找到信件。繼續回收委託品「${missing.join('、')}」吧。` : isPtBr() ? `Carta encontrada. Falta coletar: ${missing.join(', ')}.` : isEs() ? `Carta hallada. Falta recoger: ${missing.join(', ')}.` : isEn() ? `Letter found. Still need to salvage: ${missing.join(', ')}.` : `手紙は発見した。依頼品「${missing.join('・')}」の回収を続けよう。`;
+      return t('依頼品は揃った。ナナと手紙について確認しよう。','All manifest items secured. Talk with Nana about the letter.','Todo listo. Habla con Nana sobre la carta.','Todos os itens da lista foram coletados. Converse com a Nana sobre a carta.','委託品都收齊了，跟娜娜確認那封信的事吧。');
     }
-    return isPtBr() ? `Falta coletar: ${missing.join(', ')}. Vasculhe o porão de carga.` : isEs() ? `Falta recoger: ${missing.join(', ')}. Revisa la bodega.` : isEn() ? `Still need to salvage: ${missing.join(', ')}. Search the cargo bay.` : `残る回収品は「${missing.join('・')}」。貨物区画を探そう。`;
+    return isZhTw() ? `剩下的回收品是「${missing.join('、')}」，在貨艙區裡找找看吧。` : isPtBr() ? `Falta coletar: ${missing.join(', ')}. Vasculhe o porão de carga.` : isEs() ? `Falta recoger: ${missing.join(', ')}. Revisa la bodega.` : isEn() ? `Still need to salvage: ${missing.join(', ')}. Search the cargo bay.` : `残る回収品は「${missing.join('・')}」。貨物区画を探そう。`;
   }
 
   function showStageHint(id) {
@@ -720,7 +729,11 @@
     if (state.stageHintSignature !== signature) {state.stageHintSignature=signature;state.stageHintLevel=0;}
     state.stageHintLevel=Math.min(3,(state.stageHintLevel||0)+1);
     const level=state.stageHintLevel;
-    const early = isPtBr() ? {
+    const early = isZhTw() ? {
+      prologue:['回收品周圍也留有其他可以調查的東西。','仔細觀察置物櫃與書桌附近，尋找線索吧。'],
+      arcade:['確認一下終端機的狀態，以及周圍漂浮的設備。','對照終端機顯示與道具欄，想想該操作哪一條線路。'],
+      freighter:['同時確認一下貨物的狀態與遺留的紀錄吧。','調查保管物與認證裝置的狀態，看看還缺什麼。'],
+    } : isPtBr() ? {
       prologue:['Há outros objetos inspecionáveis flutuando perto dos alvos.','Observe bem ao redor do armário e da mesa.'],
       arcade:['Verifique o estado do terminal e o equipamento flutuando por perto.','Compare o visor do terminal com suas ferramentas para saber qual linha mexer.'],
       freighter:['Verifique tanto o estado da carga quanto os registros que sobraram.','Compare os itens guardados e o leitor para ver o que falta.'],
@@ -739,10 +752,10 @@
     };
     const message=isStageReady(id)?getStageHint(id):level<3?early[id][level-1]:getStageHint(id);
     updateStage(id);
-    detail(t(`探索ヒント ${level}/3`,`Hint ${level}/3`,`Pista ${level}/3`,`Pista ${level}/3`),message,[
-      ...(id==='prologue'?[{label:t('作業服・書類の照合ヒント','ID Match Hint','Pista de cotejo ID','Pista de conferência ID'),run:showPrologueObservationHint}]:[]),
-      ...(level<3&&!isStageReady(id)?[{label:t('次の段階を見る','Next Hint','Siguiente pista','Próxima pista'),run:()=>showStageHint(id)}]:[]),
-      {label:t('探索に戻る','Back','Volver','Voltar'),run:closeDetail},
+    detail(t(`探索ヒント ${level}/3`,`Hint ${level}/3`,`Pista ${level}/3`,`Pista ${level}/3`,`探索提示 ${level}/3`),message,[
+      ...(id==='prologue'?[{label:t('作業服・書類の照合ヒント','ID Match Hint','Pista de cotejo ID','Pista de conferência ID','工作服與文件比對提示'),run:showPrologueObservationHint}]:[]),
+      ...(level<3&&!isStageReady(id)?[{label:t('次の段階を見る','Next Hint','Siguiente pista','Próxima pista','查看下一段提示'),run:()=>showStageHint(id)}]:[]),
+      {label:t('探索に戻る','Back','Volver','Voltar','返回探索'),run:closeDetail},
     ]);
   }
 
@@ -754,7 +767,7 @@
     const notice = document.createElement('div');
     notice.className = 'flow-mission-notice';
     notice.setAttribute('role', 'status');
-    notice.innerHTML = `<strong>RECOVERY COMPLETE</strong><span>${t('回収確認完了 — 帰還できます','All items secured — Ready to return','Objetos asegurados — Listo para volver','Itens garantidos — Pronto para retornar')}</span>`;
+    notice.innerHTML = `<strong>RECOVERY COMPLETE</strong><span>${t('回収確認完了 — 帰還できます','All items secured — Ready to return','Objetos asegurados — Listo para volver','Itens garantidos — Pronto para retornar','回收確認完成 — 可以歸艦了')}</span>`;
     wrap.append(notice);
     document.getElementById('flowProgress')?.classList.add('recovery-flash');
     try {
@@ -785,20 +798,20 @@
     if (!definitions) { el.innerHTML = ''; return; }
     const owned = [...state.tools].filter(key => definitions[key]);
     const help = id === 'arcade'
-      ? state.seen.has('hero-event') ? t('映像端末は起動済み。探索を続けよう。','Video terminal is online. Keep exploring.','Terminal en línea. Sigue explorando.','Terminal no ar. Continue explorando.')
-      : state.terminalPower ? t('映像端末に電源が届いた。右上の端末を調べ、診断と修理を進めよう。','Power reached the terminal. Inspect the top-right unit to diagnose and repair it.','El terminal tiene energía. Revísalo arriba a la derecha para diagnosticar.','O terminal recebeu energia. Inspecione-o no alto à direita para diagnosticar.')
-      : state.tools.has('powerCell') ? t('① 下の「予備の電源セル」をタップして選択 → ② 探索画像の右上にある映像端末をタップ。','1. Tap “Spare Power Cell” below → 2. Tap the Video Terminal at top-right.','1. Elige «Celda de energía» abajo → 2. Toca el terminal arriba a la derecha.','1. Selecione "Célula de energia" abaixo → 2. Toque no terminal no alto à direita.')
-      : t('探索画像に浮かぶ予備の電源セルを見つけて回収しよう。','Find the spare power cell floating in the scene.','Busca la celda de energía flotando en la escena.','Encontre a célula de energia flutuando na cena.')
-      : id === 'freighter' ? state.unlocked ? t('貨物ケースの認証が完了しました。','Cargo case unlocked.','Caja de carga desbloqueada.','Caixa de carga destravada.')
-      : state.tools.has('repairedCard') ? t('修復した認証カードをタップして選択 → 右側の貨物ケースをタップ。','Select the Repaired Access Card → Tap the cargo case on the right.','Elige la tarjeta reparada → Toca la caja de carga a la derecha.','Selecione o cartão reparado → Toque na caixa de carga à direita.')
-      : t('破損した認証カードと修理用回路部品を回収すると、ここに「組み合わせる」ボタンが出る。','Collect both the damaged card and circuit part to unlock the Combine button here.','Recoge la tarjeta dañada y el circuito para habilitar Combinar aquí.','Pegue o cartão danificado e a peça de circuito para liberar Combinar aqui.')
-      : t('見つけた道具はここに入る。ロッカーの鍵は持っているだけで使える。','Found tools appear here. Carrying the locker key is enough to use it.','Aquí aparecen las herramientas. Llevar la llave basta para usarla.','As ferramentas aparecem aqui. Basta carregar a chave para usá-la.');
+      ? state.seen.has('hero-event') ? t('映像端末は起動済み。探索を続けよう。','Video terminal is online. Keep exploring.','Terminal en línea. Sigue explorando.','Terminal no ar. Continue explorando.','影像終端機已啟動，繼續探索吧。')
+      : state.terminalPower ? t('映像端末に電源が届いた。右上の端末を調べ、診断と修理を進めよう。','Power reached the terminal. Inspect the top-right unit to diagnose and repair it.','El terminal tiene energía. Revísalo arriba a la derecha para diagnosticar.','O terminal recebeu energia. Inspecione-o no alto à direita para diagnosticar.','影像終端機已通電。調查右上方的終端機，進行診斷與修理吧。')
+      : state.tools.has('powerCell') ? t('① 下の「予備の電源セル」をタップして選択 → ② 探索画像の右上にある映像端末をタップ。','1. Tap “Spare Power Cell” below → 2. Tap the Video Terminal at top-right.','1. Elige «Celda de energía» abajo → 2. Toca el terminal arriba a la derecha.','1. Selecione "Célula de energia" abaixo → 2. Toque no terminal no alto à direita.','① 點選下方的「備用電源電池」 → ② 再點擊畫面右上方的影像終端機。')
+      : t('探索画像に浮かぶ予備の電源セルを見つけて回収しよう。','Find the spare power cell floating in the scene.','Busca la celda de energía flotando en la escena.','Encontre a célula de energia flutuando na cena.','找找漂浮在探索畫面中的備用電源電池並回收吧。')
+      : id === 'freighter' ? state.unlocked ? t('貨物ケースの認証が完了しました。','Cargo case unlocked.','Caja de carga desbloqueada.','Caixa de carga destravada.','貨物箱認證已完成。')
+      : state.tools.has('repairedCard') ? t('修復した認証カードをタップして選択 → 右側の貨物ケースをタップ。','Select the Repaired Access Card → Tap the cargo case on the right.','Elige la tarjeta reparada → Toca la caja de carga a la derecha.','Selecione o cartão reparado → Toque na caixa de carga à direita.','點選修復好的認證卡 → 再點擊右側的貨物箱。')
+      : t('破損した認証カードと修理用回路部品を回収すると、ここに「組み合わせる」ボタンが出る。','Collect both the damaged card and circuit part to unlock the Combine button here.','Recoge la tarjeta dañada y el circuito para habilitar Combinar aquí.','Pegue o cartão danificado e a peça de circuito para liberar Combinar aqui.','回收破損的認證卡與維修用電路零件後，這裡會出現「組合」按鈕。')
+      : t('見つけた道具はここに入る。ロッカーの鍵は持っているだけで使える。','Found tools appear here. Carrying the locker key is enough to use it.','Aquí aparecen las herramientas. Llevar la llave basta para usarla.','As ferramentas aparecem aqui. Basta carregar a chave para usá-la.','找到的道具會收在這裡。置物櫃鑰匙只要帶在身上就能直接使用。');
     const canCombine = id === 'freighter' && state.tools.has('brokenCard') && state.tools.has('circuitPart');
-    el.innerHTML = `<div class="flow-tools-heading">${t('TOOLS / 道具・重要品','TOOLS','HERRAMIENTAS','FERRAMENTAS')}</div><p class="flow-tool-help">${help}</p><div class="flow-tools-list">${owned.length ? owned.map(key => {
+    el.innerHTML = `<div class="flow-tools-heading">${t('TOOLS / 道具・重要品','TOOLS','HERRAMIENTAS','FERRAMENTAS','TOOLS / 道具・重要物品')}</div><p class="flow-tool-help">${help}</p><div class="flow-tools-list">${owned.length ? owned.map(key => {
       const tool = definitions[key];
       const name = toolLabel(id, key, tool.name);
-      return `<button class="flow-tool${state.selectedTool === key ? ' selected' : ''}" type="button" data-tool="${key}" aria-pressed="${state.selectedTool === key}" title="${name}">${tool.src ? `<img src="${tool.src}" alt="">` : `<span aria-hidden="true">${tool.symbol}</span>`}<small>${name}</small><em>${state.selectedTool === key ? t('選択中 ✓','Selected ✓','Elegido ✓','Ativo ✓') : t('タップして選択','Tap to select','Tocar','Selecionar')}</em></button>`;
-    }).join('') : `<span class="flow-tool-empty">${t('まだ道具はありません','No tools yet','Sin herramientas','Sem ferramentas')}</span>`}</div>${canCombine ? `<button class="flow-combine" id="flowCombine" type="button">${t('認証カード ＋ 回路部品を組み合わせる','Combine Card + Circuit Part','Combinar tarjeta + circuito','Combinar cartão + circuito')}</button>` : ''}${state.selectedTool ? `<p class="flow-selection-status">${t('選択中：','Selected: ','Elegido: ','Selecionado: ')}${toolLabel(id, state.selectedTool, definitions[state.selectedTool].name)}</p>` : ''}`;
+      return `<button class="flow-tool${state.selectedTool === key ? ' selected' : ''}" type="button" data-tool="${key}" aria-pressed="${state.selectedTool === key}" title="${name}">${tool.src ? `<img src="${tool.src}" alt="">` : `<span aria-hidden="true">${tool.symbol}</span>`}<small>${name}</small><em>${state.selectedTool === key ? t('選択中 ✓','Selected ✓','Elegido ✓','Ativo ✓','已選取 ✓') : t('タップして選択','Tap to select','Tocar','Selecionar','點擊選取')}</em></button>`;
+    }).join('') : `<span class="flow-tool-empty">${t('まだ道具はありません','No tools yet','Sin herramientas','Sem ferramentas','目前還沒有道具')}</span>`}</div>${canCombine ? `<button class="flow-combine" id="flowCombine" type="button">${t('認証カード ＋ 回路部品を組み合わせる','Combine Card + Circuit Part','Combinar tarjeta + circuito','Combinar cartão + circuito','組合認證卡 ＋ 電路零件')}</button>` : ''}${state.selectedTool ? `<p class="flow-selection-status">${t('選択中：','Selected: ','Elegido: ','Selecionado: ','已選取：')}${toolLabel(id, state.selectedTool, definitions[state.selectedTool].name)}</p>` : ''}`;
     el.querySelectorAll('[data-tool]').forEach(btn => btn.onclick = () => selectPuzzleTool(id, btn.dataset.tool));
     if (canCombine) document.getElementById('flowCombine').onclick = () => combineFreighterTools();
     saveProgress('stage');
@@ -811,7 +824,7 @@
     state.tools.delete('circuitPart');
     state.tools.add('repairedCard');
     state.selectedTool = null;
-    stageDialogue('エステバン', t('「……よし。回路をつなぎ直した。これで認証くらいは通るだろ。カードを選んでケースに使え。」','"...There. Patched the lead. Ought to pass the reader now. Select the card and try the case."','"...Listo. Circuito puenteado. Debería pasar el lector. Elige la tarjeta y prueba la caja."','"...Pronto. Refiz a trilha do circuito. Deve passar no leitor agora. Selecione o cartão e teste na caixa."'));
+    stageDialogue('エステバン', t('「……よし。回路をつなぎ直した。これで認証くらいは通るだろ。カードを選んでケースに使え。」','"...There. Patched the lead. Ought to pass the reader now. Select the card and try the case."','"...Listo. Circuito puenteado. Debería pasar el lector. Elige la tarjeta y prueba la caja."','"...Pronto. Refiz a trilha do circuito. Deve passar no leitor agora. Selecione o cartão e teste na caixa."','「……好，電路重新接上了，這樣應該過得了認證。選取卡片拿去刷貨物箱吧。」'));
     updatePuzzleInventory('freighter');
   }
 
@@ -820,13 +833,13 @@
     if (!state.tools.has(key)) return;
     if (state.selectedTool === key) {
       state.selectedTool = null;
-      stageDialogue('調査', t('道具の選択を解除した。','Tool deselected.','Herramienta deseleccionada.','Ferramenta desmarcada.'));
+      stageDialogue('調査', t('道具の選択を解除した。','Tool deselected.','Herramienta deseleccionada.','Ferramenta desmarcada.','已取消選取道具。'));
     } else if (id === 'freighter' && ((state.selectedTool === 'brokenCard' && key === 'circuitPart') || (state.selectedTool === 'circuitPart' && key === 'brokenCard'))) {
       return combineFreighterTools();
     } else {
       state.selectedTool = key;
       const name = toolLabel(id, key, puzzleTools[id][key].name);
-      stageDialogue('調査', t(`「${name}」を選択中。対象をクリックして使用する。`,`Selected “${name}”. Click a target to use it.`,`«${name}» seleccionada. Toca un objetivo para usarla.`,`"${name}" selecionado. Toque em um alvo para usar.`));
+      stageDialogue('調査', t(`「${name}」を選択中。対象をクリックして使用する。`,`Selected “${name}”. Click a target to use it.`,`«${name}» seleccionada. Toca un objetivo para usarla.`,`"${name}" selecionado. Toque em um alvo para usar.`,`已選取「${name}」，點擊目標即可使用。`));
     }
     updatePuzzleInventory(id);
   }
@@ -834,26 +847,26 @@
   function pickupPuzzleTool(id, key) {
     const state = st(id);
     if (state.tools.has(key) || (id === 'arcade' && state.terminalPower) || (id === 'freighter' && state.tools.has('repairedCard'))) {
-      stageDialogue('調査', t('この道具はすでに回収した。','Already picked this up.','Ya recogiste esto.','Você já pegou isso.'));
+      stageDialogue('調査', t('この道具はすでに回収した。','Already picked this up.','Ya recogiste esto.','Você já pegou isso.','這個道具已經回收過了。'));
       return;
     }
     state.tools.add(key);
     window.gameSfx?.play('collect');
     renderStage(id);
     stageDialogue('エステバン', id === 'prologue'
-      ? t('「……ロッカーの鍵か。どこからか漂ってきたんだな。試してみるか。」','"...Locker key. Drifted loose from somewhere. Worth a shot."','"...Llave de casillero. Se soltó por ahí. Habrá que probarla."','"...Chave de armário. Deve ter se soltado por aí. Vamos testar."')
+      ? t('「……ロッカーの鍵か。どこからか漂ってきたんだな。試してみるか。」','"...Locker key. Drifted loose from somewhere. Worth a shot."','"...Llave de casillero. Se soltó por ahí. Habrá que probarla."','"...Chave de armário. Deve ter se soltado por aí. Vamos testar."','「……置物櫃的鑰匙啊？不知從哪裡漂過來的，去試試看吧。」')
       : id === 'arcade'
-        ? t('「……予備の電源セルか。映像端末に使えるかもしれねえな。」','"...Spare power cell. Might wake up that video terminal."','"...Celda de energía de repuesto. Quizá reviva ese terminal."','"...Célula de energia reserva. Talvez dê vida àquele terminal de vídeo."')
+        ? t('「……予備の電源セルか。映像端末に使えるかもしれねえな。」','"...Spare power cell. Might wake up that video terminal."','"...Celda de energía de repuesto. Quizá reviva ese terminal."','"...Célula de energia reserva. Talvez dê vida àquele terminal de vídeo."','「……備用電源電池嗎？說不定能用在影像終端機上。」')
         : key === 'brokenCard'
-          ? t('「……古い認証カードか。端子が傷んでやがる。」','"...Old access card. Contacts are chewed up."','"...Vieja tarjeta de acceso. Tiene los contactos destrozados."','"...Cartão de acesso antigo. Os contatos estão todos detonados."')
-          : t('「……小さな回路部品だ。認証カードの補修に使えるかもしれねえ。」','"...Small circuit part. Might patch up that access card."','"...Un circuito pequeño. Quizá sirva para arreglar la tarjeta."','"...Uma peça pequena de circuito. Talvez dê para consertar o cartão."'));
+          ? t('「……古い認証カードか。端子が傷んでやがる。」','"...Old access card. Contacts are chewed up."','"...Vieja tarjeta de acceso. Tiene los contactos destrozados."','"...Cartão de acesso antigo. Os contatos estão todos detonados."','「……老舊認證卡啊，接點都受損了。」')
+          : t('「……小さな回路部品だ。認証カードの補修に使えるかもしれねえ。」','"...Small circuit part. Might patch up that access card."','"...Un circuito pequeño. Quizá sirva para arreglar la tarjeta."','"...Uma peça pequena de circuito. Talvez dê para consertar o cartão."','「……小小的電路零件，說不定可以用來修補認證卡。」'));
   }
 
   function detail(title, body, actions, image) {
     const el = document.getElementById('flowDetail');
     el.hidden = false;
     const explicitPrimary = actions.some(action => action.primary);
-    el.innerHTML = `<div class="flow-detail-inner${image ? ' with-scene' : ''}"><h2>${title}</h2>${image ? `<img class="flow-detail-scene" src="${publicImagePath(image)}" alt="${t(`${title}の拡大探索画面`,`Close-up: ${title}`,`Detalle: ${title}`,`Detalhe: ${title}`)}">` : ''}<p>${body}</p><div class="flow-detail-actions">${actions.map((x, i) => `<button class="${explicitPrimary ? (x.primary ? 'flow-action' : 'flow-subaction') : (i === actions.length - 1 ? 'flow-action' : 'flow-subaction')}" data-detail="${i}">${x.label}</button>`).join('')}</div></div>`;
+    el.innerHTML = `<div class="flow-detail-inner${image ? ' with-scene' : ''}"><h2>${title}</h2>${image ? `<img class="flow-detail-scene" src="${publicImagePath(image)}" alt="${t(`${title}の拡大探索画面`,`Close-up: ${title}`,`Detalle: ${title}`,`Detalhe: ${title}`,`${title}的放大探索畫面`)}">` : ''}<p>${body}</p><div class="flow-detail-actions">${actions.map((x, i) => `<button class="${explicitPrimary ? (x.primary ? 'flow-action' : 'flow-subaction') : (i === actions.length - 1 ? 'flow-action' : 'flow-subaction')}" data-detail="${i}">${x.label}</button>`).join('')}</div></div>`;
     el.querySelectorAll('[data-detail]').forEach(btn => btn.onclick = () => actions[Number(btn.dataset.detail)].run());
   }
   function closeDetail() { const el = document.getElementById('flowDetail'); if (el) el.hidden = true; }
@@ -862,7 +875,7 @@
     st(stageId).found.add(key);
     st(stageId).seen.add(key);
     closeDetail();
-    stageDialogue('エステバン', t(`「${name}、確保した」`,`"${name} secured."`,`"${name}, asegurado."`,`"${name}, garantido."`));
+    stageDialogue('エステバン', t(`「${name}、確保した」`,`"${name} secured."`,`"${name}, asegurado."`,`"${name}, garantido."`,`「${name}，到手了。」`));
     updateStage(stageId);
     if (stageId === 'freighter') {
       if (st('freighter').letterPending && stages.freighter.required.every(item => st('freighter').found.has(item))) {
@@ -879,9 +892,9 @@
     const context = stageLoc('prologue')?.items?.[key]?.context || (key === 'shoe'
       ? '幼い子供が履いていた小さな靴だ。ここまで持ち主を待っていたのかもしれない。'
       : '机に残されたノート。表紙には子供が描いたような家の絵がある。');
-    detail(name, `${itemPicture(key)}<span class="flow-item-description">${recovered ? t('すでに回収袋へ収めた。','Already stowed in the salvage bag.','Ya guardado en la bolsa.','Já guardado na bolsa.') : context}</span>`, [
-      { label: t('戻る','Back','Volver','Voltar'), run: back },
-      ...(recovered ? [] : [{ label: t('丁寧に回収する','Collect Carefully','Recoger con cuidado','Coletar com cuidado'), run: () => collect('prologue', key, name) }]),
+    detail(name, `${itemPicture(key)}<span class="flow-item-description">${recovered ? t('すでに回収袋へ収めた。','Already stowed in the salvage bag.','Ya guardado en la bolsa.','Já guardado na bolsa.','已經收進回收袋裡了。') : context}</span>`, [
+      { label: t('戻る','Back','Volver','Voltar','返回'), run: back },
+      ...(recovered ? [] : [{ label: t('丁寧に回収する','Collect Carefully','Recoger con cuidado','Coletar com cuidado','小心地回收'), run: () => collect('prologue', key, name) }]),
     ]);
     document.getElementById('flowDetail').querySelector('.flow-detail-inner').classList.add('with-item');
   }
@@ -891,33 +904,37 @@
     if (state.seen.has('hero-event')) return;
     const ready = !!state.terminalReady;
     const powered = !state.terminalStandby;
-    const signal = state.terminalSignalFixed ? t('正常 / LINK OK','LINK OK','ENLACE OK','SINAL OK') : state.terminalDiagnosed ? t('異常 / OPEN','FAULT / OPEN','FALLO / ABIERTO','FALHA / ABERTO') : t('未診断 / UNKNOWN','UNKNOWN','SIN DIAGNOSTICAR','NÃO VERIFICADO');
+    const signal = state.terminalSignalFixed ? t('正常 / LINK OK','LINK OK','ENLACE OK','SINAL OK','正常 / LINK OK') : state.terminalDiagnosed ? t('異常 / OPEN','FAULT / OPEN','FALLO / ABIERTO','FALHA / ABERTO','異常 / OPEN') : t('未診断 / UNKNOWN','UNKNOWN','SIN DIAGNOSTICAR','NÃO VERIFICADO','未診斷 / UNKNOWN');
     const actions = ready
-      ? [{label:t('古い映像を再生する','Play Old Video','Reproducir video','Reproduzir vídeo'),primary:true,run:startArcadeVideo},{label:t('探索に戻る','Back','Volver','Voltar'),run:closeDetail}]
+      ? [{label:t('古い映像を再生する','Play Old Video','Reproducir video','Reproduzir vídeo','播放老舊影像'),primary:true,run:startArcadeVideo},{label:t('探索に戻る','Back','Volver','Voltar','返回探索'),run:closeDetail}]
       : [
-        ...(!state.terminalDiagnosed ? [{label:t('機械の状態を診断する','Run Diagnostics','Diagnosticar','Diagnosticar'),primary:true,run:()=>operateArcadeRepair('diagnose')}] : []),
+        ...(!state.terminalDiagnosed ? [{label:t('機械の状態を診断する','Run Diagnostics','Diagnosticar','Diagnosticar','診斷機器狀態'),primary:true,run:()=>operateArcadeRepair('diagnose')}] : []),
         ...(state.terminalDiagnosed && !state.terminalSignalFixed ? [
-          {label:powered?t('待機状態に切り替える','Switch to Standby','Modo espera','Modo espera'):t('電源を戻す','Restore Power','Restaurar energía','Religar energia'),run:()=>operateArcadeRepair('standby')},
-          {label:t('信号接続部を修理する','Repair Video Signal','Reparar señal','Reparar sinal'),primary:true,run:()=>operateArcadeRepair('repair')},
+          {label:powered?t('待機状態に切り替える','Switch to Standby','Modo espera','Modo espera','切換為待機狀態'):t('電源を戻す','Restore Power','Restaurar energía','Religar energia','恢復電源'),run:()=>operateArcadeRepair('standby')},
+          {label:t('信号接続部を修理する','Repair Video Signal','Reparar señal','Reparar sinal','修理訊號接點'),primary:true,run:()=>operateArcadeRepair('repair')},
         ] : []),
-        ...(state.terminalSignalFixed ? [{label:t('通電テストを行う','Run Power Test','Prueba de energía','Teste de energia'),primary:true,run:()=>operateArcadeRepair('test')}] : []),
-        {label:t(`診断ヒント（${Math.min(3,(state.terminalHintLevel||0)+1)}/3）`,`Hint (${Math.min(3,(state.terminalHintLevel||0)+1)}/3)`,`Pista (${Math.min(3,(state.terminalHintLevel||0)+1)}/3)`,`Pista (${Math.min(3,(state.terminalHintLevel||0)+1)}/3)`),run:showArcadeRepairHint},
-        {label:t('探索に戻る','Back','Volver','Voltar'),run:closeDetail},
+        ...(state.terminalSignalFixed ? [{label:t('通電テストを行う','Run Power Test','Prueba de energía','Teste de energia','執行通電測試'),primary:true,run:()=>operateArcadeRepair('test')}] : []),
+        {label:t(`診断ヒント（${Math.min(3,(state.terminalHintLevel||0)+1)}/3）`,`Hint (${Math.min(3,(state.terminalHintLevel||0)+1)}/3)`,`Pista (${Math.min(3,(state.terminalHintLevel||0)+1)}/3)`,`Pista (${Math.min(3,(state.terminalHintLevel||0)+1)}/3)`,`診斷提示（${Math.min(3,(state.terminalHintLevel||0)+1)}/3）`),run:showArcadeRepairHint},
+        {label:t('探索に戻る','Back','Volver','Voltar','返回探索'),run:closeDetail},
       ];
-    const justDiag = message.startsWith('電源供給と表示回路は正常') || message.startsWith('Power and display circuits') || message.startsWith('Energía y pantalla') || message.startsWith('Energia e circuito');
-    const body = `<span class="arcade-service ${ready?'is-ready':powered?'is-powered':'is-standby'} ${state.terminalDiagnosed?'is-diagnosed':''} ${state.terminalSignalFixed?'is-linked':''} ${justDiag?'just-diagnosed':''}" role="group" aria-label="${t('映像端末の診断情報','Video terminal diagnostics','Diagnóstico del terminal de video','Diagnóstico do terminal de vídeo')}">
-      <span class="arcade-service-display"><span class="arcade-noise" aria-hidden="true"></span><span class="arcade-service-lamp" aria-hidden="true"></span><strong>${ready?'VIDEO SYSTEM / ONLINE':'VIDEO SYSTEM / DIAGNOSTIC'}</strong><span>${ready?t('起動完了：信号復旧','ONLINE — SIGNAL RESTORED','EN LÍNEA — SEÑAL RESTAURADA','NO AR — SINAL RESTAURADO'):powered?t('電源投入中 / LIVE','POWER LIVE','CON CORRIENTE','ENERGIZADO'):t('待機モード / SAFE','STANDBY / SAFE','MODO ESPERA / SEGURO','EM ESPERA / SEGURO')}</span></span>
+    const justDiag = message.startsWith('電源供給と表示回路は正常') || message.startsWith('Power and display circuits') || message.startsWith('Energía y pantalla') || message.startsWith('Energia e circuito') || message.startsWith('電源供應與顯示電路正常');
+    const body = `<span class="arcade-service ${ready?'is-ready':powered?'is-powered':'is-standby'} ${state.terminalDiagnosed?'is-diagnosed':''} ${state.terminalSignalFixed?'is-linked':''} ${justDiag?'just-diagnosed':''}" role="group" aria-label="${t('映像端末の診断情報','Video terminal diagnostics','Diagnóstico del terminal de video','Diagnóstico do terminal de vídeo','影像終端機診斷資訊')}">
+      <span class="arcade-service-display"><span class="arcade-noise" aria-hidden="true"></span><span class="arcade-service-lamp" aria-hidden="true"></span><strong>${ready?'VIDEO SYSTEM / ONLINE':'VIDEO SYSTEM / DIAGNOSTIC'}</strong><span>${ready?t('起動完了：信号復旧','ONLINE — SIGNAL RESTORED','EN LÍNEA — SEÑAL RESTAURADA','NO AR — SINAL RESTAURADO','啟動完成：訊號已恢復'):powered?t('電源投入中 / LIVE','POWER LIVE','CON CORRIENTE','ENERGIZADO','供電中 / LIVE'):t('待機モード / SAFE','STANDBY / SAFE','MODO ESPERA / SEGURO','EM ESPERA / SEGURO','待機模式 / SAFE')}</span></span>
       <span class="arcade-circuit" aria-hidden="true"><span class="arcade-node power-node">PWR<i></i></span><span class="arcade-circuit-link"></span><span class="arcade-node signal-node">SIG<i></i></span><span class="arcade-circuit-link"></span><span class="arcade-node display-node">DISP<i></i></span></span>
-      <span class="arcade-service-rows"><span><strong>${t('POWER / 電源供給','POWER','ENERGÍA','ENERGIA')}</strong><em>${powered?t('正常 / ON','OK / ON','OK / ON','OK / ON'):t('待機 / OFF','STANDBY / OFF','ESPERA / OFF','ESPERA / OFF')}</em></span><span><strong>${t('SIGNAL / 映像信号','VIDEO SIGNAL','SEÑAL VIDEO','SINAL VÍDEO')}</strong><em class="${state.terminalSignalFixed?'healthy':'warning'}">${signal}</em></span><span><strong>${t('DISPLAY / 表示回路','DISPLAY','PANTALLA','TELA')}</strong><em>${state.terminalDiagnosed||ready?t('正常 / OK','OK','OK','OK'):t('未診断','UNKNOWN','SIN VER','SEM VER')}</em></span></span>
-      <span class="arcade-service-note">${message|| (ready?t('ノイズが消え、画面が安定している。','Static cleared. Picture is steady.','Se fue la estática. Imagen estable.','A estática sumiu. A imagem está estável.'):state.terminalSignalFixed?t('信号経路が復旧した。通電テストで確認しよう。','Signal link restored. Run a Power Test to boot.','Señal restaurada. Ejecuta la prueba de energía.','Sinal restaurado. Faça o teste de energia para ligar.'):state.terminalDiagnosed?t('信号接続部に異常がある。通電状態を確認して、安全に修理しよう。','Video signal line is open. Check power state before touching the contacts.','Línea de video abierta. Revisa la corriente antes de tocar los contactos.','Linha de vídeo aberta. Confira o estado da energia antes de mexer nos contatos.'):t('電源セルの接続後も映像は映らない。どの系統に異常があるか診断できそうだ。','Power cell installed, still no picture. Run diagnostics to isolate the fault.','Celda instalada, pero sigue sin imagen. Ejecuta un diagnóstico.','Célula instalada, mas ainda sem imagem. Faça um diagnóstico para achar a falha.'))}</span>
+      <span class="arcade-service-rows"><span><strong>${t('POWER / 電源供給','POWER','ENERGÍA','ENERGIA','POWER / 電源供應')}</strong><em>${powered?t('正常 / ON','OK / ON','OK / ON','OK / ON','正常 / ON'):t('待機 / OFF','STANDBY / OFF','ESPERA / OFF','ESPERA / OFF','待機 / OFF')}</em></span><span><strong>${t('SIGNAL / 映像信号','VIDEO SIGNAL','SEÑAL VIDEO','SINAL VÍDEO','SIGNAL / 影像訊號')}</strong><em class="${state.terminalSignalFixed?'healthy':'warning'}">${signal}</em></span><span><strong>${t('DISPLAY / 表示回路','DISPLAY','PANTALLA','TELA','DISPLAY / 顯示電路')}</strong><em>${state.terminalDiagnosed||ready?t('正常 / OK','OK','OK','OK','正常 / OK'):t('未診断','UNKNOWN','SIN VER','SEM VER','未診斷')}</em></span></span>
+      <span class="arcade-service-note">${message|| (ready?t('ノイズが消え、画面が安定している。','Static cleared. Picture is steady.','Se fue la estática. Imagen estable.','A estática sumiu. A imagem está estável.','雜訊已經消失，畫面恢復穩定。'):state.terminalSignalFixed?t('信号経路が復旧した。通電テストで確認しよう。','Signal link restored. Run a Power Test to boot.','Señal restaurada. Ejecuta la prueba de energía.','Sinal restaurado. Faça o teste de energia para ligar.','訊號路徑已修復，執行通電測試確認看看吧。'):state.terminalDiagnosed?t('信号接続部に異常がある。通電状態を確認して、安全に修理しよう。','Video signal line is open. Check power state before touching the contacts.','Línea de video abierta. Revisa la corriente antes de tocar los contactos.','Linha de vídeo aberta. Confira o estado da energia antes de mexer nos contatos.','訊號接點出現異常。請確認供電狀態後再安全進行修理。'):t('電源セルの接続後も映像は映らない。どの系統に異常があるか診断できそうだ。','Power cell installed, still no picture. Run diagnostics to isolate the fault.','Celda instalada, pero sigue sin imagen. Ejecuta un diagnóstico.','Célula instalada, mas ainda sem imagem. Faça um diagnóstico para achar a falha.','裝上電源電池後畫面依然沒有顯示，似乎可以先診斷是哪條線路異常。'))}</span>
     </span>`;
-    detail(t('古い映像端末 / 故障診断','Old Video Terminal — Diagnostics','Terminal de video — Diagnóstico','Terminal de vídeo — Diagnóstico'), body, actions);
+    detail(t('古い映像端末 / 故障診断','Old Video Terminal — Diagnostics','Terminal de video — Diagnóstico','Terminal de vídeo — Diagnóstico','老舊影像終端機 / 故障診斷'), body, actions);
     document.getElementById('flowDetail')?.querySelector('.flow-detail-inner')?.classList.add('with-arcade-service');
   }
   function showArcadeRepairHint() {
     const state = st('arcade');
     state.terminalHintLevel = Math.min(3,(state.terminalHintLevel||0)+1);
-    const hints = isPtBr() ? [
+    const hints = isZhTw() ? [
+      '終端機分成多個系統。先執行診斷，確認哪些部分正常吧。',
+      '既然電源和顯示電路都正常，出問題的就是影像訊號。動手碰觸接點前，請先確認電源狀態。',
+      '修理時必須切到待機狀態。修好訊號接點後，再執行通電測試確認畫面是否穩定。',
+    ] : isPtBr() ? [
       'O terminal tem três subsistemas. Faça o diagnóstico para ver quais estão funcionando.',
       'Se Energia e Tela estão normais, a falha é no Sinal. Confira a corrente antes de tocar nos contatos.',
       'Coloque em Modo espera antes de reparar. Depois de consertar o sinal, faça o Teste de energia.',
@@ -944,30 +961,30 @@
     if (action === 'diagnose') {
       window.gameSfx?.play('diagnose');
       state.terminalDiagnosed = true;
-      message = t('電源供給と表示回路は正常。映像信号だけが途切れている。','Power and display circuits check out. Only the video signal line is broken.','Energía y pantalla están bien. Solo la señal de video está cortada.','Energia e circuito de vídeo estão normais. Só o sinal de vídeo está interrompido.');
-      stageDialogue('ナナ',t('「……電源は届いてる。でも映像の信号が途中で切れてるみたい。」','"...Power’s getting through, but the video signal’s cut off halfway."','"...Llega energía, pero la señal de video se corta a medias."','"...A energia está passando, mas o sinal de vídeo parece cortado no meio."'));
+      message = t('電源供給と表示回路は正常。映像信号だけが途切れている。','Power and display circuits check out. Only the video signal line is broken.','Energía y pantalla están bien. Solo la señal de video está cortada.','Energia e circuito de vídeo estão normais. Só o sinal de vídeo está interrompido.','電源供應與顯示電路正常，只有影像訊號中斷了。');
+      stageDialogue('ナナ',t('「……電源は届いてる。でも映像の信号が途中で切れてるみたい。」','"...Power’s getting through, but the video signal’s cut off halfway."','"...Llega energía, pero la señal de video se corta a medias."','"...A energia está passando, mas o sinal de vídeo parece cortado no meio."','「……電源已經送到了，可是影像訊號好像在半路中斷了。」'));
     } else if (action === 'standby' && state.terminalDiagnosed && !state.terminalSignalFixed) {
       window.gameSfx?.play('standby');
       state.terminalStandby = !state.terminalStandby;
       message = state.terminalStandby
-        ? t('待機状態へ移行。接続部を安全に操作できる。','Switched to Standby. Safe to repair contacts.','En modo espera. Es seguro reparar los contactos.','Em modo de espera. Agora é seguro reparar os contatos.')
-        : t('電源を再投入。信号接続部はまだ復旧していない。','Power restored. Video signal link is still broken.','Energía restaurada. La señal de video sigue cortada.','Energia religada. O sinal de vídeo continua interrompido.');
+        ? t('待機状態へ移行。接続部を安全に操作できる。','Switched to Standby. Safe to repair contacts.','En modo espera. Es seguro reparar los contactos.','Em modo de espera. Agora é seguro reparar os contatos.','已切換至待機狀態，現在可以安全修理接點。')
+        : t('電源を再投入。信号接続部はまだ復旧していない。','Power restored. Video signal link is still broken.','Energía restaurada. La señal de video sigue cortada.','Energia religada. O sinal de vídeo continua interrompido.','已重新送電，但訊號接點尚未修復。');
     } else if (action === 'repair') {
-      if (!state.terminalDiagnosed) message = t('原因の診断が必要だ。','Run diagnostics first.','Ejecuta el diagnóstico primero.','Execute o diagnóstico primeiro.');
-      else if (!state.terminalStandby) { message = t('安全保護が作動。通電中の接続部には触れられない。診断画面で電源状態を確認しよう。','Safety lockout active. Cannot touch live contacts—switch to Standby first.','Bloqueo de seguridad. No toques contactos con corriente: pasa a Modo espera.','Proteção ativada. Não mexa nos contatos energizados: coloque em Modo espera.'); window.gameSfx?.play('error'); }
+      if (!state.terminalDiagnosed) message = t('原因の診断が必要だ。','Run diagnostics first.','Ejecuta el diagnóstico primero.','Execute o diagnóstico primeiro.','需要先診斷故障原因。');
+      else if (!state.terminalStandby) { message = t('安全保護が作動。通電中の接続部には触れられない。診断画面で電源状態を確認しよう。','Safety lockout active. Cannot touch live contacts—switch to Standby first.','Bloqueo de seguridad. No toques contactos con corriente: pasa a Modo espera.','Proteção ativada. Não mexa nos contatos energizados: coloque em Modo espera.','安全保護已啟動。無法觸碰通電中的接點，請在診斷畫面確認電源狀態。'); window.gameSfx?.play('error'); }
       else {
         window.gameSfx?.play('repair');
         state.terminalSignalFixed = true;
-        message = t('SIGNAL LINK RESTORED / 接続部の復旧を確認。','SIGNAL LINK RESTORED — Contacts reconnected.','SEÑAL RESTAURADA — Contactos reconectados.','SINAL RESTAURADO — Contatos reconectados.');
-        stageDialogue('エステバン',t('「……よし、信号の経路はつながった。あとは起動するかどうかだ。」','"...All right, signal path’s bridged. Let’s see if she boots."','"...Bien, señal puenteada. A ver si arranca."','"...Beleza, reconectei o sinal. Agora vamos ver se liga."'));
+        message = t('SIGNAL LINK RESTORED / 接続部の復旧を確認。','SIGNAL LINK RESTORED — Contacts reconnected.','SEÑAL RESTAURADA — Contactos reconectados.','SINAL RESTAURADO — Contatos reconectados.','SIGNAL LINK RESTORED / 已確認接點修復。');
+        stageDialogue('エステバン',t('「……よし、信号の経路はつながった。あとは起動するかどうかだ。」','"...All right, signal path’s bridged. Let’s see if she boots."','"...Bien, señal puenteada. A ver si arranca."','"...Beleza, reconectei o sinal. Agora vamos ver se liga."','「……好，訊號路徑接通了，接下來就看它能不能開機了。」'));
       }
     } else if (action === 'test') {
-      if (!state.terminalSignalFixed) message = t('まだ信号に異常がある。','Signal fault still active.','El fallo de señal sigue activo.','A falha no sinal ainda persiste.');
+      if (!state.terminalSignalFixed) message = t('まだ信号に異常がある。','Signal fault still active.','El fallo de señal sigue activo.','A falha no sinal ainda persiste.','訊號仍有異常。');
       else {
         window.gameSfx?.play('startup');
         state.terminalStandby = false;
         state.terminalReady = true;
-        message = t('BOOT SEQUENCE COMPLETE / 映像信号が安定した。','BOOT SEQUENCE COMPLETE — Video signal steady.','ARRANQUE COMPLETO — Señal de video estable.','INICIALIZAÇÃO CONCLUÍDA — Sinal de vídeo estável.');
+        message = t('BOOT SEQUENCE COMPLETE / 映像信号が安定した。','BOOT SEQUENCE COMPLETE — Video signal steady.','ARRANQUE COMPLETO — Señal de video estable.','INICIALIZAÇÃO CONCLUÍDA — Sinal de vídeo estável.','BOOT SEQUENCE COMPLETE / 影像訊號已趨於穩定。');
       }
     }
     updateStage('arcade');
@@ -997,8 +1014,8 @@
     state.cargoStorageRead = true;
     state.seen.add('cargo-storage');
     updateStage('freighter');
-    if (first) stageDialogue('スキャン',t('旧い貨物管理表示を解析。保管位置と固定状態の記録が分かれていることを確認しました。','Old storage display analyzed. Confirmed bay position and restraint status were logged separately.','Panel de almacén analizado. Posición de bahía y sujeción se registraban por separado.','Painel de depósito analisado. Posição da baia e estado de travamento eram registrados separadamente.'));
-    detail(t('旧保管表示','Old Storage Display','Panel de almacén antiguo','Painel de depósito antigo'),`<div class="cargo-storage-detail"><strong>STORAGE / ARCHIVE</strong><span>${t('旧式の貨物管理表示','Legacy Cargo Management Display','Panel de gestión de carga antiguo','Painel antigo de controle de carga')}</span><p>${t('この輸送船では、積荷の保管位置と固定機構の状態を別々の欄で管理していたらしい。移動後も照合できるよう、保管表示の記録が残されている。','This freighter tracked each crate’s storage bay and restraint state in separate fields so shifted loads could still be verified.','Este carguero registraba ubicación y sujeción en campos separados para verificar cargas tras moverlas.','Este cargueiro registrava posição e travamento em campos separados para conferir a carga mesmo após movê-la.')}</p><small>${first?t('新しい補足調査記録を保存しました。','Saved to optional Scan Log.','Guardado en el registro opcional.','Salvo no registro opcional.'):t('この表示は解析済みです。','Already analyzed.','Ya analizado.','Já analisado.')}</small></div>`,[{label:t('探索に戻る','Back','Volver','Voltar'),run:closeDetail}]);
+    if (first) stageDialogue('スキャン',t('旧い貨物管理表示を解析。保管位置と固定状態の記録が分かれていることを確認しました。','Old storage display analyzed. Confirmed bay position and restraint status were logged separately.','Panel de almacén analizado. Posición de bahía y sujeción se registraban por separado.','Painel de depósito analisado. Posição da baia e estado de travamento eram registrados separadamente.','已解析舊式貨物管理顯示，確認保管位置與固定狀態是分開記錄的。'));
+    detail(t('旧保管表示','Old Storage Display','Panel de almacén antiguo','Painel de depósito antigo','舊式保管顯示面板'),`<div class="cargo-storage-detail"><strong>STORAGE / ARCHIVE</strong><span>${t('旧式の貨物管理表示','Legacy Cargo Management Display','Panel de gestión de carga antiguo','Painel antigo de controle de carga','舊式貨物管理顯示面板')}</span><p>${t('この輸送船では、積荷の保管位置と固定機構の状態を別々の欄で管理していたらしい。移動後も照合できるよう、保管表示の記録が残されている。','This freighter tracked each crate’s storage bay and restraint state in separate fields so shifted loads could still be verified.','Este carguero registraba ubicación y sujeción en campos separados para verificar cargas tras moverlas.','Este cargueiro registrava posição e travamento em campos separados para conferir a carga mesmo após movê-la.','這艘運輸船似乎是將貨物的保管位置與固定機構狀態分欄管理的。為了在移動後仍能核對，上頭留下了保管顯示的紀錄。')}</p><small>${first?t('新しい補足調査記録を保存しました。','Saved to optional Scan Log.','Guardado en el registro opcional.','Salvo no registro opcional.','已儲存新的補充調查紀錄。'):t('この表示は解析済みです。','Already analyzed.','Ya analizado.','Já analisado.','這項顯示已經解析過了。')}</small></div>`,[{label:t('探索に戻る','Back','Volver','Voltar','返回探索'),run:closeDetail}]);
   }
   function showCargoSafety(message = '') {
     const state = st('freighter');
@@ -1006,26 +1023,30 @@
     const released = !!state.cargoLatch;
     const moved = !!state.cargoShifted;
     const clues = state.seen.has('log') && state.seen.has('straps');
-    const warning = /安全装置|張力|インターロック|Safety|tension|interlock|seguridad|tensión|bloqueo|segurança|tensão|intertravamento/i.test(message);
-    const body = `<div class="cargo-safety ${moved?'cargo-complete':''} ${warning?'cargo-warning':''} ${support?'cargo-supported':''} ${released?'cargo-released':''}" role="group" aria-label="${t('貨物固定装置の状態','Cargo restraint status','Estado de sujeción de carga','Estado de travamento da carga')}">
-      <div class="cargo-safety-screen"><strong>${moved?'CARGO SHIFT / COMPLETE':'CARGO RESTRAINT / CONTROL'}</strong><span>${moved?t('奥の保管表示を確認できた','Rear storage display exposed','Panel de almacén descubierto','Painel de depósito revelado'):t('移動距離制限：短距離／安全保護：有効','Short-range shift / Safety interlock: ON','Desplazamiento corto / Seguro: ON','Deslocamento curto / Proteção: ON')}</span></div>
-      <div class="cargo-safety-state"><span class="cargo-state-support">${t('補助支持 A','Load Support A','Soporte A','Suporte A')} <b>${support?t('荷重保持 / HOLD','HOLD','FIJO','TRAVADO'):t('待機 / FREE','FREE','LIBRE','LIVRE')}</b></span><span class="cargo-state-latch">${t('主固定 B','Release Latch B','Seguro B','Trava B')} <b>${released?t('解除 / RELEASE','RELEASED','SUELTO','SOLTA'):t('固定 / LOCK','LOCKED','TRABADO','TRAVADA')}</b></span><span class="cargo-state-guide">${t('搬送ガイド','Shift Guide','Guía','Guia')} <b>${moved?t('位置変更完了','SHIFTED','MOVIDA','MOVIDA'):t('停止 / PARK','PARKED','DETENIDA','PARADA')}</b></span></div>
-      <p role="status">${message || (moved?t('中央のケースがわずかにスライドし、奥の保管表示が見えた。探索画面に戻って表示を調べられる。','The center crate shifted clear, revealing a storage display behind it. Return to the bay to inspect it.','La caja central se deslizó, revelando un panel detrás. Vuelve a la bodega para revisarlo.','A caixa central deslizou e revelou um painel atrás dela. Volte ao porão para inspecioná-lo.'):clues?t('伝票とベルトの調査記録が揃った。荷重を受け持つ機構と、解除すべき機構を見極めよう。','You have both the manifest and strap notes. Decide which holds the load and which unlocks travel.','Tienes los datos del manifiesto y correas. Decide cuál sostiene el peso y cuál libera el avance.','Você já tem os dados do manifesto e das cintas. Veja qual sustenta o peso e qual libera o movimento.'):t('安全制御盤は動作可能。操作前に、貨物伝票と実際の固定状態を調べるとよさそうだ。','Safety panel is live. Check the cargo manifest and straps before touching the controls.','Panel activo. Revisa el manifiesto y las correas antes de tocar los controles.','Painel ativo. Verifique o manifesto e as cintas antes de mexer nos controles.'))}</p>
+    const warning = /安全装置|張力|インターロック|安全裝置|安全聯鎖|聯鎖|Safety|tension|interlock|seguridad|tensión|bloqueo|segurança|tensão|intertravamento/i.test(message);
+    const body = `<div class="cargo-safety ${moved?'cargo-complete':''} ${warning?'cargo-warning':''} ${support?'cargo-supported':''} ${released?'cargo-released':''}" role="group" aria-label="${t('貨物固定装置の状態','Cargo restraint status','Estado de sujeción de carga','Estado de travamento da carga','貨物固定裝置狀態')}">
+      <div class="cargo-safety-screen"><strong>${moved?'CARGO SHIFT / COMPLETE':'CARGO RESTRAINT / CONTROL'}</strong><span>${moved?t('奥の保管表示を確認できた','Rear storage display exposed','Panel de almacén descubierto','Painel de depósito revelado','已露出後方的保管顯示'):t('移動距離制限：短距離／安全保護：有効','Short-range shift / Safety interlock: ON','Desplazamiento corto / Seguro: ON','Deslocamento curto / Proteção: ON','移動距離限制：短距離／安全保護：啟用')}</span></div>
+      <div class="cargo-safety-state"><span class="cargo-state-support">${t('補助支持 A','Load Support A','Soporte A','Suporte A','輔助支撐 A')} <b>${support?t('荷重保持 / HOLD','HOLD','FIJO','TRAVADO','承重保持 / HOLD'):t('待機 / FREE','FREE','LIBRE','LIVRE','待機 / FREE')}</b></span><span class="cargo-state-latch">${t('主固定 B','Release Latch B','Seguro B','Trava B','主固定鎖 B')} <b>${released?t('解除 / RELEASE','RELEASED','SUELTO','SOLTA','解除 / RELEASE'):t('固定 / LOCK','LOCKED','TRABADO','TRAVADA','鎖定 / LOCK')}</b></span><span class="cargo-state-guide">${t('搬送ガイド','Shift Guide','Guía','Guia','搬運導軌')} <b>${moved?t('位置変更完了','SHIFTED','MOVIDA','MOVIDA','位移完成'):t('停止 / PARK','PARKED','DETENIDA','PARADA','停止 / PARK')}</b></span></div>
+      <p role="status">${message || (moved?t('中央のケースがわずかにスライドし、奥の保管表示が見えた。探索画面に戻って表示を調べられる。','The center crate shifted clear, revealing a storage display behind it. Return to the bay to inspect it.','La caja central se deslizó, revelando un panel detrás. Vuelve a la bodega para revisarlo.','A caixa central deslizou e revelou um painel atrás dela. Volte ao porão para inspecioná-lo.','中央貨箱微微滑移，露出了後方的保管顯示。回到探索畫面就能進一步調查。'):clues?t('伝票とベルトの調査記録が揃った。荷重を受け持つ機構と、解除すべき機構を見極めよう。','You have both the manifest and strap notes. Decide which holds the load and which unlocks travel.','Tienes los datos del manifiesto y correas. Decide cuál sostiene el peso y cuál libera el avance.','Você já tem os dados do manifesto e das cintas. Veja qual sustenta o peso e qual libera o movimento.','貨物清單與固定帶的調查紀錄都收齊了。判斷哪一個負責承重、哪一個該解除鎖定吧。'):t('安全制御盤は動作可能。操作前に、貨物伝票と実際の固定状態を調べるとよさそうだ。','Safety panel is live. Check the cargo manifest and straps before touching the controls.','Panel activo. Revisa el manifiesto y las correas antes de tocar los controles.','Painel ativo. Verifique o manifesto e as cintas antes de mexer nos controles.','安全控制面板可正常運作。操作前，先調查一下貨物清單和實際固定狀態會比較保險。'))}</p>
     </div>`;
-    const actions = [{label:t('探索に戻る','Back','Volver','Voltar'),run:closeDetail}];
+    const actions = [{label:t('探索に戻る','Back','Volver','Voltar','返回探索'),run:closeDetail}];
     if (!moved) {
-      actions.push({label:support?t('補助支持 A を待機に戻す','Set Support A Free','Liberar Soporte A','Liberar Suporte A'):t('補助支持 A を固定する','Engage Support A','Fijar Soporte A','Travar Suporte A'),run:()=>operateCargoSafety('support')});
-      actions.push({label:released?t('主固定 B をかけ直す','Re-lock Latch B','Fijar Seguro B','Travar Trava B'):t('主固定 B を解除する','Release Latch B','Soltar Seguro B','Soltar Trava B'),run:()=>operateCargoSafety('latch')});
-      actions.push({label:t('搬送ガイドを短距離スライド','Slide Cargo Guide','Deslizar guía','Deslizar guia'),primary:true,run:()=>operateCargoSafety('slide')});
-      actions.push({label:t(`段階ヒントを見る（${Math.min(3,(state.cargoHintLevel||0)+1)}/3）`,`Hint (${Math.min(3,(state.cargoHintLevel||0)+1)}/3)`,`Pista (${Math.min(3,(state.cargoHintLevel||0)+1)}/3)`,`Pista (${Math.min(3,(state.cargoHintLevel||0)+1)}/3)`),run:showCargoSafetyHint});
+      actions.push({label:support?t('補助支持 A を待機に戻す','Set Support A Free','Liberar Soporte A','Liberar Suporte A','將輔助支撐 A 切回待機'):t('補助支持 A を固定する','Engage Support A','Fijar Soporte A','Travar Suporte A','固定輔助支撐 A'),run:()=>operateCargoSafety('support')});
+      actions.push({label:released?t('主固定 B をかけ直す','Re-lock Latch B','Fijar Seguro B','Travar Trava B','重新鎖上主固定鎖 B'):t('主固定 B を解除する','Release Latch B','Soltar Seguro B','Soltar Trava B','解除主固定鎖 B'),run:()=>operateCargoSafety('latch')});
+      actions.push({label:t('搬送ガイドを短距離スライド','Slide Cargo Guide','Deslizar guía','Deslizar guia','短距離滑動搬運導軌'),primary:true,run:()=>operateCargoSafety('slide')});
+      actions.push({label:t(`段階ヒントを見る（${Math.min(3,(state.cargoHintLevel||0)+1)}/3）`,`Hint (${Math.min(3,(state.cargoHintLevel||0)+1)}/3)`,`Pista (${Math.min(3,(state.cargoHintLevel||0)+1)}/3)`,`Pista (${Math.min(3,(state.cargoHintLevel||0)+1)}/3)`,`查看分段提示（${Math.min(3,(state.cargoHintLevel||0)+1)}/3）`),run:showCargoSafetyHint});
     }
-    detail(t('貨物区画の安全制御','Cargo Safety Control','Control de carga','Controle de carga'),body,actions);
+    detail(t('貨物区画の安全制御','Cargo Safety Control','Control de carga','Controle de carga','貨艙區安全控制'),body,actions);
     document.getElementById('flowDetail')?.querySelector('.flow-detail-inner')?.classList.add('with-cargo-safety');
   }
   function showCargoSafetyHint() {
     const state = st('freighter');
     state.cargoHintLevel = Math.min(3,(state.cargoHintLevel||0)+1);
-    const hints = isPtBr() ? [
+    const hints = isZhTw() ? [
+      '中央貨物裝有兩種固定機構。請分別調查貨物清單與固定帶的狀態。',
+      '比對貨物清單上記載的「輔助支撐 A」與「主固定鎖 B」各自的功能，關鍵在於哪一個承受重量。',
+      '先讓輔助支撐 A 承接重量，再解除主固定鎖 B，最後操作搬運導軌。',
+    ] : isPtBr() ? [
       'A caixa central usa duas travas. Inspecione o manifesto de carga e as cintas.',
       'Compare "Suporte A" e "Trava B" no manifesto: observe qual dos dois sustenta o peso.',
       'Trave o Suporte A primeiro, depois solte a Trava B e por último deslize a guia.',
@@ -1072,18 +1093,18 @@
     if (state.cargoShifted) return showCargoSafety();
     let message = '';
     if (action === 'support') {
-      if (state.cargoLatch) message = t('主固定 B が解除中。補助支持 A の解除は安全装置により阻止された。','Latch B is open. Safety interlock blocks releasing Load Support A.','Seguro B está suelto. El bloqueo de seguridad impide liberar Soporte A.','A Trava B está solta. O bloqueio de segurança impede liberar o Suporte A.');
-      else { state.cargoSupport = !state.cargoSupport; message = state.cargoSupport?t('補助支持 A が荷重を受け持った。','Load Support A engaged—taking the weight.','Soporte A fijado: sostiene el peso.','Suporte A travado: sustentando o peso.'):t('補助支持 A を待機状態に戻した。','Load Support A set back to Free.','Soporte A vuelto a estado libre.','Suporte A voltou ao estado livre.'); }
+      if (state.cargoLatch) message = t('主固定 B が解除中。補助支持 A の解除は安全装置により阻止された。','Latch B is open. Safety interlock blocks releasing Load Support A.','Seguro B está suelto. El bloqueo de seguridad impide liberar Soporte A.','A Trava B está solta. O bloqueio de segurança impede liberar o Suporte A.','主固定鎖 B 正處於解除狀態，安全裝置已阻止解除輔助支撐 A。');
+      else { state.cargoSupport = !state.cargoSupport; message = state.cargoSupport?t('補助支持 A が荷重を受け持った。','Load Support A engaged—taking the weight.','Soporte A fijado: sostiene el peso.','Suporte A travado: sustentando o peso.','輔助支撐 A 已承接貨物重量。'):t('補助支持 A を待機状態に戻した。','Load Support A set back to Free.','Soporte A vuelto a estado libre.','Suporte A voltou ao estado livre.','已將輔助支撐 A 切回待機狀態。'); }
     } else if (action === 'latch') {
-      if (!state.cargoSupport && !state.cargoLatch) message = t('固定ベルトに張力がかかっている。荷重の受け先がないため、解除を保留した。','Cargo straps are under tension. Release blocked without Load Support engaged.','Las correas están en tensión. Bloqueo activo sin Soporte A fijado.','As cintas estão sob tensão. Liberação bloqueada sem o Suporte A travado.');
-      else { state.cargoLatch = !state.cargoLatch; message = state.cargoLatch?t('主固定 B を解除。積荷は補助支持 A に保持されている。','Latch B released. Load is held safely on Support A.','Seguro B suelto. La carga descansa en Soporte A.','Trava B solta. A carga está segura no Suporte A.'):t('主固定 B を再固定した。','Latch B re-locked.','Seguro B fijado de nuevo.','Trava B travada novamente.'); }
+      if (!state.cargoSupport && !state.cargoLatch) message = t('固定ベルトに張力がかかっている。荷重の受け先がないため、解除を保留した。','Cargo straps are under tension. Release blocked without Load Support engaged.','Las correas están en tensión. Bloqueo activo sin Soporte A fijado.','As cintas estão sob tensão. Liberação bloqueada sem o Suporte A travado.','固定帶仍承受張力。因尚無承重支撐，已暫緩解除。');
+      else { state.cargoLatch = !state.cargoLatch; message = state.cargoLatch?t('主固定 B を解除。積荷は補助支持 A に保持されている。','Latch B released. Load is held safely on Support A.','Seguro B suelto. La carga descansa en Soporte A.','Trava B solta. A carga está segura no Suporte A.','已解除主固定鎖 B，貨物目前由輔助支撐 A 穩固支撐。'):t('主固定 B を再固定した。','Latch B re-locked.','Seguro B fijado de nuevo.','Trava B travada novamente.','已重新鎖上主固定鎖 B。'); }
     } else if (action === 'slide') {
-      if (!state.cargoSupport || !state.cargoLatch) message = t('安全インターロック：荷重保持と主固定の状態が一致していない。搬送を中断した。','Safety interlock: Support and Latch states don’t allow travel. Slide aborted.','Bloqueo de seguridad: el estado de Soporte y Seguro impide mover la guía.','Intertravamento de segurança: o estado do Suporte e da Trava impede o deslocamento.');
+      if (!state.cargoSupport || !state.cargoLatch) message = t('安全インターロック：荷重保持と主固定の状態が一致していない。搬送を中断した。','Safety interlock: Support and Latch states don’t allow travel. Slide aborted.','Bloqueo de seguridad: el estado de Soporte y Seguro impide mover la guía.','Intertravamento de segurança: o estado do Suporte e da Trava impede o deslocamento.','安全聯鎖裝置：承重保持與主固定鎖狀態不符，已中斷搬運。');
       else {
         state.cargoShifted = true;
         state.seen.add('cargo-safety-complete');
-        message = t('GUIDE SHIFT COMPLETE / 中央の積荷がわずかに移動した。奥に現れた旧保管表示を調べられる。','GUIDE SHIFT COMPLETE — Center crate shifted clear. Inspect the storage display behind it.','DESPLAZAMIENTO COMPLETO — La caja central se movió. Revisa el panel detrás.','DESLOCAMENTO CONCLUÍDO — A caixa central se moveu. Inspecione o painel atrás dela.');
-        stageDialogue('ナナ',t('「……動いた！ ほんの少しだけど、隠れていた保管表示が見えるよ。」','"...It moved! Just a little, but you can see the hidden storage display now."','"...¡Se movió! Solo un poco, pero ya se ve el panel oculto."','"...Se moveu! Só um pouquinho, mas já dá para ver o painel escondido."'));
+        message = t('GUIDE SHIFT COMPLETE / 中央の積荷がわずかに移動した。奥に現れた旧保管表示を調べられる。','GUIDE SHIFT COMPLETE — Center crate shifted clear. Inspect the storage display behind it.','DESPLAZAMIENTO COMPLETO — La caja central se movió. Revisa el panel detrás.','DESLOCAMENTO CONCLUÍDO — A caixa central se moveu. Inspecione o painel atrás dela.','GUIDE SHIFT COMPLETE / 中央貨物已微微移開，可以調查後方露出的舊式保管顯示。');
+        stageDialogue('ナナ',t('「……動いた！ ほんの少しだけど、隠れていた保管表示が見えるよ。」','"...It moved! Just a little, but you can see the hidden storage display now."','"...¡Se movió! Solo un poco, pero ya se ve el panel oculto."','"...Se moveu! Só um pouquinho, mas já dá para ver o painel escondido."','「……動了！雖然只移開一點點，但看得到藏在後面的保管顯示了！」'));
         updateStage('freighter'); // 成功状態を演出より先に保存し、再読み込みでも失わない。
         closeDetail();
         const scene = root().querySelector('.flow-camera-scene');
@@ -1112,7 +1133,7 @@
         return;
       }
     }
-    cargoShiftSound(/安全装置|張力|インターロック|Safety|tension|interlock|seguridad|tensión|bloqueo|segurança|tensão|intertravamento/i.test(message)?'warning':action==='support'?'support':action==='latch'?'latch':'warning');
+    cargoShiftSound(/安全装置|張力|インターロック|安全裝置|安全聯鎖|聯鎖|Safety|tension|interlock|seguridad|tensión|bloqueo|segurança|tensão|intertravamento/i.test(message)?'warning':action==='support'?'support':action==='latch'?'latch':'warning');
     updateStage('freighter');
     showCargoSafety(message);
   }
@@ -1132,7 +1153,7 @@
       const notice = document.createElement('div');
       notice.className = 'flow-trace-notice';
       notice.setAttribute('role','status');
-      notice.textContent = t('TRACE DETECTED / 調査情報を記録','TRACE DETECTED / LOG UPDATED','RASTRO DETECTADO / REGISTRO ACTUALIZADO','VESTÍGIO DETECTADO / REGISTRO ATUALIZADO');
+      notice.textContent = t('TRACE DETECTED / 調査情報を記録','TRACE DETECTED / LOG UPDATED','RASTRO DETECTADO / REGISTRO ACTUALIZADO','VESTÍGIO DETECTADO / REGISTRO ATUALIZADO','TRACE DETECTED / 已記錄調查資訊');
       root().appendChild(notice);
       window.setTimeout(() => target?.classList.remove('trace-discovery'), settings.reduceMotion || settings.shortEffects ? 120 : 850);
       window.setTimeout(() => notice.remove(), settings.reduceMotion || settings.shortEffects ? 260 : 1050);
@@ -1140,41 +1161,41 @@
     if (id === 'freighter' && key === 'safety-panel') return showCargoSafety();
     if (id === 'freighter' && (key === 'log' || key === 'straps')) {
       const clue = key === 'log'
-        ? t('貨物伝票の安全欄：中央の積荷は「補助支持 A」で荷重を受け、「主固定 B」で移動を止める。安全に位置を変えるには、荷重の受け先を確保する必要がある。','Manifest Safety Note: On the center crate, “Load Support A” bears the weight and “Release Latch B” locks travel. Secure the load before shifting.','Nota del manifiesto: En la caja central, «Soporte A» carga el peso y «Seguro B» traba el movimiento. Asegura el peso antes de moverla.','Nota do manifesto: Na caixa central, o "Suporte A" sustenta o peso e a "Trava B" impede o movimento. Garanta a sustentação antes de mover.')
-        : t('固定状態の解析：主固定 B のベルトには張力が残っている。一方、補助支持 A は待機中。二つの機構では荷重のかかり方が違う。','Restraint Scan: Straps on Latch B are still under tension, while Load Support A sits Free. Each handles the load differently.','Escaneo de sujeción: Las correas de Seguro B siguen tensas, mientras Soporte A está libre. Cada uno trabaja distinto.','Análise das travas: As cintas da Trava B ainda estão sob tensão, enquanto o Suporte A está livre. Cada mecanismo atua de um jeito.');
+        ? t('貨物伝票の安全欄：中央の積荷は「補助支持 A」で荷重を受け、「主固定 B」で移動を止める。安全に位置を変えるには、荷重の受け先を確保する必要がある。','Manifest Safety Note: On the center crate, “Load Support A” bears the weight and “Release Latch B” locks travel. Secure the load before shifting.','Nota del manifiesto: En la caja central, «Soporte A» carga el peso y «Seguro B» traba el movimiento. Asegura el peso antes de moverla.','Nota do manifesto: Na caixa central, o "Suporte A" sustenta o peso e a "Trava B" impede o movimento. Garanta a sustentação antes de mover.','貨物清單安全欄：中央貨物由「輔助支撐 A」承接重量，並由「主固定鎖 B」防止滑動。若要安全移動位置，必須先確保承重支撐。')
+        : t('固定状態の解析：主固定 B のベルトには張力が残っている。一方、補助支持 A は待機中。二つの機構では荷重のかかり方が違う。','Restraint Scan: Straps on Latch B are still under tension, while Load Support A sits Free. Each handles the load differently.','Escaneo de sujeción: Las correas de Seguro B siguen tensas, mientras Soporte A está libre. Cada uno trabaja distinto.','Análise das travas: As cintas da Trava B ainda estão sob tensão, enquanto o Suporte A está livre. Cada mecanismo atua de um jeito.','固定狀態解析：主固定鎖 B 的固定帶仍承受著張力，而輔助支撐 A 處於待機狀態。這兩組機構的受力方式並不相同。');
       stageDialogue('ナナ',key==='log'
-        ? t('「……固定する仕組みが二つあるんだね。役割が違うみたい。」','"...There are two restraints. Looks like they do different jobs."','"...Hay dos sujeciones. Parecen cumplir funciones distintas."','"...Tem dois mecanismos de trava. Parece que cada um faz uma coisa."')
-        : t('「……このベルト、まだ張ってる。二つの固定機構の状態が違うみたい。」','"...These straps are still pulled tight. The two restraints aren’t in the same state."','"...Estas correas siguen tensas. Las dos sujeciones están en estados distintos."','"...Essas cintas ainda estão esticadas. Os dois mecanismos estão em estados diferentes."'));
-      return detail(title,`${text}<br><br><strong>${t('追加調査：','Scan Note: ','Nota de escaneo: ','Nota do scanner: ')}${clue}</strong>`,[{label:t('探索に戻る','Back','Volver','Voltar'),run:closeDetail}]);
+        ? t('「……固定する仕組みが二つあるんだね。役割が違うみたい。」','"...There are two restraints. Looks like they do different jobs."','"...Hay dos sujeciones. Parecen cumplir funciones distintas."','"...Tem dois mecanismos de trava. Parece que cada um faz uma coisa."','「……原來有兩種固定機構呢，它們的功能好像不一樣。」')
+        : t('「……このベルト、まだ張ってる。二つの固定機構の状態が違うみたい。」','"...These straps are still pulled tight. The two restraints aren’t in the same state."','"...Estas correas siguen tensas. Las dos sujeciones están en estados distintos."','"...Essas cintas ainda estão esticadas. Os dois mecanismos estão em estados diferentes."','「……這條固定帶還是緊繃的，兩組固定機構的狀態好像不太一樣。」'));
+      return detail(title,`${text}<br><br><strong>${t('追加調査：','Scan Note: ','Nota de escaneo: ','Nota do scanner: ','補充調查：')}${clue}</strong>`,[{label:t('探索に戻る','Back','Volver','Voltar','返回探索'),run:closeDetail}]);
     }
     if (item.tool) {
       const tool = puzzleTools[id][item.tool];
       const name = toolLabel(id, item.tool, tool.name);
       const acquired = state.tools.has(item.tool) || (id === 'freighter' && state.tools.has('repairedCard')) || (id === 'arcade' && (state.terminalPower || state.seen.has('hero-event'))) || (id === 'prologue' && state.unlocked);
       const description = stageLoc(id)?.tools?.[item.tool]?.desc || (id === 'prologue' ? '無重力の船内を漂っていた金属製の古い鍵。左側の個人ロッカーに合いそうだ。' : id === 'arcade' ? '古い娯楽施設の予備電源セル。映像端末を復旧できそうだ。' : item.tool === 'brokenCard' ? '認証用の回路が破損している。修理部品があれば復旧できるかもしれない。' : '小型の交換用回路モジュール。古い認証カードを修理できそうだ。');
-      return detail(name, `<img class="flow-tool-preview" src="${tool.src}" alt="${name}"><span class="flow-item-description">${acquired ? t('すでに入手した。','Already collected.','Ya recogido.','Já coletado.') : description}</span>`, [
-        { label: t('戻る','Back','Volver','Voltar'), run: closeDetail },
-        ...(!acquired ? [{ label: t('道具として回収する','Take Tool','Recoger','Pegar'), run: () => pickupPuzzleTool(id, item.tool) }] : []),
+      return detail(name, `<img class="flow-tool-preview" src="${tool.src}" alt="${name}"><span class="flow-item-description">${acquired ? t('すでに入手した。','Already collected.','Ya recogido.','Já coletado.','已經取得。') : description}</span>`, [
+        { label: t('戻る','Back','Volver','Voltar','返回'), run: closeDetail },
+        ...(!acquired ? [{ label: t('道具として回収する','Take Tool','Recoger','Pegar','收進道具欄'), run: () => pickupPuzzleTool(id, item.tool) }] : []),
       ]);
     }
     if (state.selectedTool && !((id === 'prologue' && key === 'locker') || (id === 'arcade' && key === 'hero' && state.selectedTool === 'powerCell') || (id === 'freighter' && key === 'case' && state.selectedTool === 'repairedCard'))) {
-      stageDialogue('エステバン', t('「……そいつに使っても仕方ねえだろ。別の場所を探せ。」','"...Won’t do any good there. Try somewhere else."','"...Ahí no sirve de nada. Prueba en otro sitio."','"...Não vai adiantar nada usar aí. Tenta em outro lugar."'));
+      stageDialogue('エステバン', t('「……そいつに使っても仕方ねえだろ。別の場所を探せ。」','"...Won’t do any good there. Try somewhere else."','"...Ahí no sirve de nada. Prueba en otro sitio."','"...Não vai adiantar nada usar aí. Tenta em outro lugar."','「……用在那裡也沒用吧，換個地方試試。」'));
       return;
     }
     if (id === 'prologue' && key === 'locker') {
       if (state.tools.has('lockerKey') && !state.unlocked) {
-        return detail(t('個人ロッカー','Personal Locker','Casillero personal','Armário pessoal'), t('古い鍵が鍵穴に合いそうだ。鍵を使って開けますか？','The old key looks like a match. Use it to open the locker?','La llave antigua parece encajar. ¿Usarla para abrir el casillero?','A chave antiga parece servir. Usar para abrir o armário?'), [
-          { label: t('鍵を使う','Use Key','Usar llave','Usar chave'), primary: true, run: () => {
+        return detail(t('個人ロッカー','Personal Locker','Casillero personal','Armário pessoal','個人置物櫃'), t('古い鍵が鍵穴に合いそうだ。鍵を使って開けますか？','The old key looks like a match. Use it to open the locker?','La llave antigua parece encajar. ¿Usarla para abrir el casillero?','A chave antiga parece servir. Usar para abrir o armário?','這把舊鑰匙看起來能對上鎖孔。要用鑰匙打開嗎？'), [
+          { label: t('鍵を使う','Use Key','Usar llave','Usar chave','使用鑰匙'), primary: true, run: () => {
             window.gameSfx?.play('unlock');
             state.unlocked = true;
             state.selectedTool = null;
             state.tools.delete('lockerKey');
             state.seen.add('locker-unlocked');
             updatePuzzleInventory(id);
-            stageDialogue('エステバン', t('「……カチッ。よし、開いた。中を調べるぞ。」','"...Click. Open. Let’s see what’s inside."','"...Clic. Abierto. A ver qué hay dentro."','"...Cliq. Abriu. Vamos ver o que tem dentro."'));
+            stageDialogue('エステバン', t('「……カチッ。よし、開いた。中を調べるぞ。」','"...Click. Open. Let’s see what’s inside."','"...Clic. Abierto. A ver qué hay dentro."','"...Cliq. Abriu. Vamos ver o que tem dentro."','「……喀嚓。很好，開了，來看看裡面吧。」'));
             lockerDetail();
           } },
-          { label: t('使わない','Not Now','Ahora no','Agora não'), run: lockerDetail },
+          { label: t('使わない','Not Now','Ahora no','Agora não','暫不使用'), run: lockerDetail },
         ], './prologue-locker-closed.webp');
       }
       return lockerDetail();
@@ -1186,7 +1207,7 @@
         state.unlocked = true;
         state.selectedTool = null;
         updatePuzzleInventory(id);
-        stageDialogue('エステバン', t('「……認証が通った。これでケースを開けられるぞ。」','"...Card cleared. Case is open."','"...Tarjeta aceptada. La caja está abierta."','"...Cartão liberado. A caixa abriu."'));
+        stageDialogue('エステバン', t('「……認証が通った。これでケースを開けられるぞ。」','"...Card cleared. Case is open."','"...Tarjeta aceptada. La caja está abierta."','"...Cartão liberado. A caixa abriu."','「……認證通過了，這下能打開貨物箱了。」'));
       }
       return letterDetail();
     }
@@ -1202,43 +1223,43 @@
         state.terminalSignalFixed = false;
         state.terminalReady = false;
         updateStage('arcade');
-        return showArcadeRepair(t('予備電源セルを取り付けた。電源表示は点灯したが、画面はまだノイズだけだ。','Spare Power Cell installed. Power light’s on, but the screen is just static.','Celda de energía instalada. La luz encendió, pero solo hay estática.','Célula de energia instalada. A luz acendeu, mas a tela ainda só mostra estática.'));
+        return showArcadeRepair(t('予備電源セルを取り付けた。電源表示は点灯したが、画面はまだノイズだけだ。','Spare Power Cell installed. Power light’s on, but the screen is just static.','Celda de energía instalada. La luz encendió, pero solo hay estática.','Célula de energia instalada. A luz acendeu, mas a tela ainda só mostra estática.','已裝上備用電源電池。電源燈號亮起了，但螢幕上依然只有雜訊。'));
       }
       if (!state.seen.has('hero-event') && state.terminalPower) return showArcadeRepair();
-      return detail(t('古い映像端末','Old Video Terminal','Terminal de video antiguo','Terminal de vídeo antigo'), state.seen.has('hero-event')
-        ? t('ヒーローアニメを再生した端末。ナナはまだその物語を忘れられない。','The terminal that played the hero cartoon. Nana still can’t get it out of his head.','El terminal que mostró la serie del héroe. Nana no deja de pensar en ella.','O terminal que passou o desenho do herói. A Nana não tira essa história da cabeça.')
-        : t('電源が入らない。予備の電源セルを探して、道具欄で選択してからこの端末をクリックしよう。','No power. Find the Spare Power Cell, select it in Tools, then click this terminal.','Sin energía. Busca la celda de energía, elígela en Herramientas y toca este terminal.','Sem energia. Encontre a célula de energia, selecione-a em Ferramentas e toque neste terminal.'), [{ label: t('戻る','Back','Volver','Voltar'), run: closeDetail }]);
+      return detail(t('古い映像端末','Old Video Terminal','Terminal de video antiguo','Terminal de vídeo antigo','老舊影像終端機'), state.seen.has('hero-event')
+        ? t('ヒーローアニメを再生した端末。ナナはまだその物語を忘れられない。','The terminal that played the hero cartoon. Nana still can’t get it out of his head.','El terminal que mostró la serie del héroe. Nana no deja de pensar en ella.','O terminal que passou o desenho do herói. A Nana não tira essa história da cabeça.','播放過英雄動畫的終端機。娜娜似乎仍對那個故事念念不忘。')
+        : t('電源が入らない。予備の電源セルを探して、道具欄で選択してからこの端末をクリックしよう。','No power. Find the Spare Power Cell, select it in Tools, then click this terminal.','Sin energía. Busca la celda de energía, elígela en Herramientas y toca este terminal.','Sem energia. Encontre a célula de energia, selecione-a em Ferramentas e toque neste terminal.','無法開機。請找出備用電源電池，在道具欄選取後再點擊這台終端機。'), [{ label: t('戻る','Back','Volver','Voltar','返回'), run: closeDetail }]);
     }
     if (item.collect) {
       const alreadyCollected = state.found.has(item.id);
-      detail(title, `${id === 'arcade' || id === 'freighter' ? itemPicture(item.id, id) : ''}<span class="flow-item-description">${alreadyCollected ? t('すでに回収袋へ収めた。','Already stowed in the salvage bag.','Ya guardado en la bolsa.','Já guardado na bolsa.') : text || t(`${cargo}を回収できそうだ。`,`Looks intact—ready to salvage ${cargo}.`,`Parece intacto. Listo para recoger: ${cargo}.`,`Parece intacto. Pronto para coletar: ${cargo}.`)}</span>`, [
-        { label: t('戻る','Back','Volver','Voltar'), run: closeDetail },
-        ...(!alreadyCollected ? [{ label: t('回収する','Salvage','Recoger','Coletar'), run: () => collect(id, item.id, cargo) }] : []),
+      detail(title, `${id === 'arcade' || id === 'freighter' ? itemPicture(item.id, id) : ''}<span class="flow-item-description">${alreadyCollected ? t('すでに回収袋へ収めた。','Already stowed in the salvage bag.','Ya guardado en la bolsa.','Já guardado na bolsa.','已經收進回收袋裡了。') : text || t(`${cargo}を回収できそうだ。`,`Looks intact—ready to salvage ${cargo}.`,`Parece intacto. Listo para recoger: ${cargo}.`,`Parece intacto. Pronto para coletar: ${cargo}.`,`看來可以回收${cargo}。`)}</span>`, [
+        { label: t('戻る','Back','Volver','Voltar','返回'), run: closeDetail },
+        ...(!alreadyCollected ? [{ label: t('回収する','Salvage','Recoger','Coletar','回收'), run: () => collect(id, item.id, cargo) }] : []),
       ]);
       if (id === 'arcade' || id === 'freighter') document.getElementById('flowDetail').querySelector('.flow-detail-inner').classList.add('with-item');
       return;
     }
-    stageDialogue(item.speaker || '調査', text || t('ここにはかつて誰かが暮らしていた痕跡がある。','Traces of someone’s life linger here.','Quedan huellas de quien vivió aquí.','Restam vestígios de quem viveu aqui.'));
+    stageDialogue(item.speaker || '調査', text || t('ここにはかつて誰かが暮らしていた痕跡がある。','Traces of someone’s life linger here.','Quedan huellas de quien vivió aquí.','Restam vestígios de quem viveu aqui.','這裡留有某個人曾經生活過的痕跡。'));
     if (id === 'prologue' && (key === 'jacket' || key === 'papers') && !state.observationUnlocked) {
       const scanNote = key === 'jacket'
-        ? t('スキャン復元：識別タグの一部「整備区画 / 末尾 27」。ほかの文字は読み取れない。','Scan Restored: Partial ID tag — “Maintenance Bay / Ends in 27”. Rest is illegible.','Escaneo restaurado: etiqueta parcial «Bahía de mantenimiento / Termina en 27». El resto es ilegible.','Scanner restaurado: etiqueta parcial "Baia de manutenção / Final 27". O resto está ilegível.')
-        : t('スキャン復元：勤務書類の管理記録は「R-14」「R-27」「R-42」の3件。どれが作業服の記録かは未確認。','Scan Restored: Three maintenance log entries — “R-14”, “R-27”, “R-42”. Unclear which matches the jacket.','Escaneo restaurado: tres registros «R-14», «R-27» y «R-42». Falta confirmar cuál coincide.','Scanner restaurado: três registros "R-14", "R-27" e "R-42". Falta confirmar qual corresponde.');
+        ? t('スキャン復元：識別タグの一部「整備区画 / 末尾 27」。ほかの文字は読み取れない。','Scan Restored: Partial ID tag — “Maintenance Bay / Ends in 27”. Rest is illegible.','Escaneo restaurado: etiqueta parcial «Bahía de mantenimiento / Termina en 27». El resto es ilegible.','Scanner restaurado: etiqueta parcial "Baia de manutenção / Final 27". O resto está ilegível.','掃描復原：識別標籤局部「維修區 / 末尾 27」，其餘字跡無法辨識。')
+        : t('スキャン復元：勤務書類の管理記録は「R-14」「R-27」「R-42」の3件。どれが作業服の記録かは未確認。','Scan Restored: Three maintenance log entries — “R-14”, “R-27”, “R-42”. Unclear which matches the jacket.','Escaneo restaurado: tres registros «R-14», «R-27» y «R-42». Falta confirmar cuál coincide.','Scanner restaurado: três registros "R-14", "R-27" e "R-42". Falta confirmar qual corresponde.','掃描復原：勤務文件的管理紀錄共有「R-14」、「R-27」、「R-42」三筆，尚未確認哪一筆對應工作服。');
       detail(title, `${text}<br><br>${scanNote}`, [
-        {label:t('探索を続ける','Keep Looking','Seguir','Continuar'),run:closeDetail},
+        {label:t('探索を続ける','Keep Looking','Seguir','Continuar','繼續探索'),run:closeDetail},
         ...(state.seen.has('jacket') && state.seen.has('papers')
-          ? [{label:t('管理記録を照合する','Match Log Entry','Cotejar registro','Conferir registro'),primary:true,run:showPrologueRecordChoices}]
-          : [{label:key==='jacket'?t('書類の管理番号も調べる','Check Drifting Papers','Ver papeles','Ver documentos'):t('作業服の識別タグも調べる','Check Jacket ID Tag','Ver etiqueta','Ver etiqueta'),run:()=>inspect('prologue',key==='jacket'?'papers':'jacket')}]),
+          ? [{label:t('管理記録を照合する','Match Log Entry','Cotejar registro','Conferir registro','比對管理紀錄'),primary:true,run:showPrologueRecordChoices}]
+          : [{label:key==='jacket'?t('書類の管理番号も調べる','Check Drifting Papers','Ver papeles','Ver documentos','順便調查文件的管理編號'):t('作業服の識別タグも調べる','Check Jacket ID Tag','Ver etiqueta','Ver etiqueta','順便調查工作服的識別標籤'),run:()=>inspect('prologue',key==='jacket'?'papers':'jacket')}]),
       ]);
     }
   }
   function showPrologueRecordEntry() {
     const progress = st('prologue');
-    if (progress.observationUnlocked) return detail(t('残された作業記録','Leftover Duty Log','Registro de servicio','Registro de serviço'),t('照合は完了しています。結果は調査記録から確認できます。','Match complete. Check your Scan Log for the restored record.','Cotejo completado. Consulta el resultado en Registro.','Conferência concluída. Confira o resultado no Registro.'),[{label:t('探索に戻る','Back','Volver','Voltar'),run:closeDetail}]);
+    if (progress.observationUnlocked) return detail(t('残された作業記録','Leftover Duty Log','Registro de servicio','Registro de serviço','遺留的作業紀錄'),t('照合は完了しています。結果は調査記録から確認できます。','Match complete. Check your Scan Log for the restored record.','Cotejo completado. Consulta el resultado en Registro.','Conferência concluída. Confira o resultado no Registro.','比對已經完成，可從調查紀錄中查看結果。'),[{label:t('探索に戻る','Back','Volver','Voltar','返回探索'),run:closeDetail}]);
     if (progress.seen.has('jacket') && progress.seen.has('papers')) return showPrologueRecordChoices();
-    return detail(t('番号照合の手がかり','ID Match Clues','Pistas de cotejo ID','Pistas de conferência ID'),t('これは回収とは別の、任意の補足調査です。黄色い作業服の識別タグと、漂う書類の管理番号を比べます。番号は下の対象を調べると表示されます。','Optional side check separate from salvage. Compare the yellow work jacket’s ID tag with the drifting duty logs. Inspect both items below first.','Revisión opcional aparte del encargo. Compara la etiqueta de la chaqueta amarilla con los registros flotantes. Revisa ambos primero.','Inspeção opcional à parte da coleta. Compare a etiqueta da jaqueta amarela com os registros soltos. Inspecione os dois itens primeiro.'),[
-      {label:t('作業服の識別タグを調べる','Check Work Jacket','Ver chaqueta','Ver jaqueta'),run:()=>inspect('prologue','jacket')},
-      {label:t('書類の管理番号を調べる','Check Drifting Papers','Ver papeles','Ver documentos'),run:()=>inspect('prologue','papers')},
-      {label:t('探索に戻る','Back','Volver','Voltar'),run:closeDetail},
+    return detail(t('番号照合の手がかり','ID Match Clues','Pistas de cotejo ID','Pistas de conferência ID','編號比對線索'),t('これは回収とは別の、任意の補足調査です。黄色い作業服の識別タグと、漂う書類の管理番号を比べます。番号は下の対象を調べると表示されます。','Optional side check separate from salvage. Compare the yellow work jacket’s ID tag with the drifting duty logs. Inspect both items below first.','Revisión opcional aparte del encargo. Compara la etiqueta de la chaqueta amarilla con los registros flotantes. Revisa ambos primero.','Inspeção opcional à parte da coleta. Compare a etiqueta da jaqueta amarela com os registros soltos. Inspecione os dois itens primeiro.','這是回收委託之外的自由補充調查。比對黃色工作服的識別標籤與漂浮文件的管理編號；先調查下方項目即可查看編號。'),[
+      {label:t('作業服の識別タグを調べる','Check Work Jacket','Ver chaqueta','Ver jaqueta','調查工作服的識別標籤'),run:()=>inspect('prologue','jacket')},
+      {label:t('書類の管理番号を調べる','Check Drifting Papers','Ver papeles','Ver documentos','調查文件的管理編號'),run:()=>inspect('prologue','papers')},
+      {label:t('探索に戻る','Back','Volver','Voltar','返回探索'),run:closeDetail},
     ]);
   }
   function showPrologueRecordChoices(message = '') {
@@ -1246,11 +1267,11 @@
     if (state.observationUnlocked || !state.seen.has('jacket') || !state.seen.has('papers')) return;
     state.observationChoiceOpen = true;
     saveProgress('stage');
-    detail(t('残された作業記録の照合','Match Duty Log','Cotejar registro','Conferir registro'), `<span class="flow-match-clues"><span>${t('作業服：識別タグ末尾','Jacket Tag Suffix','Etiqueta termina en','Final da etiqueta')} <strong>27</strong></span><span>${t('書類：管理記録 3件','Logs: 3 Entries','Registros: 3','Registros: 3')}</span></span><br>${t('識別タグに対応する管理記録を選んでください。','Select the maintenance log that matches the jacket’s ID tag.','Elige el registro que coincide con la etiqueta de la chaqueta.','Escolha o registro correspondente à etiqueta da jaqueta.')}${message ? `<br><span class="flow-match-error" role="status">${message}</span>` : ''}`, [
+    detail(t('残された作業記録の照合','Match Duty Log','Cotejar registro','Conferir registro','比對遺留的作業紀錄'), `<span class="flow-match-clues"><span>${t('作業服：識別タグ末尾','Jacket Tag Suffix','Etiqueta termina en','Final da etiqueta','工作服：識別標籤末尾')} <strong>27</strong></span><span>${t('書類：管理記録 3件','Logs: 3 Entries','Registros: 3','Registros: 3','文件：管理紀錄 3 筆')}</span></span><br>${t('識別タグに対応する管理記録を選んでください。','Select the maintenance log that matches the jacket’s ID tag.','Elige el registro que coincide con la etiqueta de la chaqueta.','Escolha o registro correspondente à etiqueta da jaqueta.','請選擇與識別標籤相符的管理紀錄。')}${message ? `<br><span class="flow-match-error" role="status">${message}</span>` : ''}`, [
       {label:'R-14',run:()=>choosePrologueRecord('R-14')},
       {label:'R-27',run:()=>choosePrologueRecord('R-27')},
       {label:'R-42',run:()=>choosePrologueRecord('R-42')},
-      {label:t('後で調べる','Later','Luego','Depois'),run:closeDetail},
+      {label:t('後で調べる','Later','Luego','Depois','稍後再查'),run:closeDetail},
     ]);
     document.getElementById('flowDetail')?.querySelector('.flow-detail-inner')?.classList.add('with-record-choices');
   }
@@ -1276,16 +1297,16 @@
       window.gameSfx?.play('error');
       state.observationAttempts = (state.observationAttempts || 0) + 1;
       saveProgress('stage');
-      stageDialogue('スキャン', t('照合不一致。作業服の識別タグに残った数字をもう一度確かめよう。','Mismatch. Double-check the digits on the jacket’s ID tag.','No coincide. Revisa los dígitos de la etiqueta de la chaqueta.','Sem correspondência. Confira novamente os dígitos na etiqueta da jaqueta.'));
-      return showPrologueRecordChoices(t('記録の末尾が一致しない。何度でも確認できます。','Trailing digits don’t match. Try again.','Los últimos dígitos no coinciden. Inténtalo de nuevo.','Os dígitos finais não batem. Tente novamente.'));
+      stageDialogue('スキャン', t('照合不一致。作業服の識別タグに残った数字をもう一度確かめよう。','Mismatch. Double-check the digits on the jacket’s ID tag.','No coincide. Revisa los dígitos de la etiqueta de la chaqueta.','Sem correspondência. Confira novamente os dígitos na etiqueta da jaqueta.','比對不符。再確認一次工作服識別標籤上留下的數字吧。'));
+      return showPrologueRecordChoices(t('記録の末尾が一致しない。何度でも確認できます。','Trailing digits don’t match. Try again.','Los últimos dígitos no coinciden. Inténtalo de nuevo.','Os dígitos finais não batem. Tente novamente.','紀錄的末尾數字不相符，可以重複確認。'));
     }
     state.observationUnlocked = true;
     state.observationChoiceOpen = false;
     state.observationRecord = code;
     updateStage('prologue'); // 演出中に再読み込みしても解放結果を保持
     prologueMatchSound();
-    stageDialogue('スキャン', t('作業服の識別情報と勤務記録の一致を確認。補足記録を保存しました。','Jacket ID tag matches duty log R-27. Extra log saved.','La etiqueta coincide con el registro R-27. Registro extra guardado.','A etiqueta corresponde ao registro R-27. Registro extra salvo.'));
-    detail(t('TRACE RESTORED / 残された作業記録','TRACE RESTORED — Leftover Duty Log','RASTRO RESTAURADO — Registro de servicio','VESTÍGIO RESTAURADO — Registro de serviço'), `<span class="flow-record-match" role="status" aria-label="${t('作業服と書類の記録が一致した','Jacket and log entries matched','Etiqueta y registro coinciden','Etiqueta e registro coincidem')}"><span class="match-source"><span>${t('01 / 識別タグ','01 / ID TAG','01 / ETIQUETA','01 / ETIQUETA')}</span><strong>${t('末尾 27','Suffix 27','Final 27','Final 27')}</strong></span><span class="match-trace"><span></span></span><span class="match-source"><span>${t('02 / 勤務記録','02 / DUTY LOG','02 / REGISTRO','02 / REGISTRO')}</span><strong>R-27</strong></span><span class="match-result">RECORD MATCHED <small>${t('管理記録の照合に成功','Log match confirmed','Cotejo confirmado','Conferência confirmada')}</small></span></span><span class="match-story">${t('識別タグと管理記録が同じ保管区画に関係することを確認した。個人ロッカーに関わる記録らしい。誰が使っていたかまでは分からない。<br>新しい調査記録を保存しました。','Confirmed the ID tag and maintenance log belong to the same bay—tied to this personal locker, though the owner remains unknown.<br>Saved to your Scan Log.','Confirmado: la etiqueta y el registro pertenecen a la misma bahía y a este casillero, aunque su dueño sigue siendo desconocido.<br>Guardado en Registro.','Confirmado: a etiqueta e o registro pertencem à mesma baia e a este armário, mas não dá para saber quem era o dono.<br>Salvo no Registro.')}</span>`, [{label:t('演出を省略','Skip','Saltar','Pular'),run:skipPrologueMatchAnimation},{label:t('探索を続ける','Continue','Continuar','Continuar'),primary:true,run:closeDetail}]);
+    stageDialogue('スキャン', t('作業服の識別情報と勤務記録の一致を確認。補足記録を保存しました。','Jacket ID tag matches duty log R-27. Extra log saved.','La etiqueta coincide con el registro R-27. Registro extra guardado.','A etiqueta corresponde ao registro R-27. Registro extra salvo.','已確認工作服識別資訊與勤務紀錄 R-27 相符，已儲存補充紀錄。'));
+    detail(t('TRACE RESTORED / 残された作業記録','TRACE RESTORED — Leftover Duty Log','RASTRO RESTAURADO — Registro de servicio','VESTÍGIO RESTAURADO — Registro de serviço','TRACE RESTORED / 遺留的作業紀錄'), `<span class="flow-record-match" role="status" aria-label="${t('作業服と書類の記録が一致した','Jacket and log entries matched','Etiqueta y registro coinciden','Etiqueta e registro coincidem','工作服與文件紀錄相符')}"><span class="match-source"><span>${t('01 / 識別タグ','01 / ID TAG','01 / ETIQUETA','01 / ETIQUETA','01 / 識別標籤')}</span><strong>${t('末尾 27','Suffix 27','Final 27','Final 27','末尾 27')}</strong></span><span class="match-trace"><span></span></span><span class="match-source"><span>${t('02 / 勤務記録','02 / DUTY LOG','02 / REGISTRO','02 / REGISTRO','02 / 勤務紀錄')}</span><strong>R-27</strong></span><span class="match-result">RECORD MATCHED <small>${t('管理記録の照合に成功','Log match confirmed','Cotejo confirmado','Conferência confirmada','管理紀錄比對成功')}</small></span></span><span class="match-story">${t('識別タグと管理記録が同じ保管区画に関係することを確認した。個人ロッカーに関わる記録らしい。誰が使っていたかまでは分からない。<br>新しい調査記録を保存しました。','Confirmed the ID tag and maintenance log belong to the same bay—tied to this personal locker, though the owner remains unknown.<br>Saved to your Scan Log.','Confirmado: la etiqueta y el registro pertenecen a la misma bahía y a este casillero, aunque su dueño sigue siendo desconocido.<br>Guardado en Registro.','Confirmado: a etiqueta e o registro pertencem à mesma baia e a este armário, mas não dá para saber quem era o dono.<br>Salvo no Registro.','確認識別標籤與管理紀錄指向同一保管區域，似乎與這個個人置物櫃有關，但無法得知原本的使用者是誰。<br>已儲存至調查紀錄。')}</span>`, [{label:t('演出を省略','Skip','Saltar','Pular','略過動畫'),run:skipPrologueMatchAnimation},{label:t('探索を続ける','Continue','Continuar','Continuar','繼續探索'),primary:true,run:closeDetail}]);
     const matchPrefs = typeof settings === 'undefined' ? {} : settings;
     if (matchPrefs.shortEffects || matchPrefs.reduceMotion || window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) skipPrologueMatchAnimation();
   }
@@ -1297,8 +1318,8 @@
     const state = st('prologue');
     const open = state.unlocked;
     const recovered = state.found.has('shoe');
-    detail(t('個人ロッカー','Personal Locker','Casillero personal','Armário pessoal'), open ? (recovered ? t('小さな靴はすでに回収した。','Already collected the little shoe.','Ya recogiste el zapato pequeño.','Você já coletou o sapatinho.') : t('鍵が開いた。奥の棚に、持ち主の小さな靴が残されている。','Unlocked. A small child’s shoe sits on the back shelf.','Abierto. Un zapato infantil descansa en el estante del fondo.','Destrancado. Um pequeno sapato infantil está na prateleira do fundo.')) : t('……鍵がかかっている。扉はびくともしない。どこかに鍵が残っていればいいが。','...Locked tight. Door won’t budge. Key’s gotta be drifting around somewhere.','...Cerrado con llave. No cede. La llave debe flotar por ahí.','...Trancado. A porta não mexe. A chave deve estar flutuando por aí.'), [
-      { label: t('探索画面へ戻る','Back','Volver','Voltar'), run: closeDetail },
+    detail(t('個人ロッカー','Personal Locker','Casillero personal','Armário pessoal','個人置物櫃'), open ? (recovered ? t('小さな靴はすでに回収した。','Already collected the little shoe.','Ya recogiste el zapato pequeño.','Você já coletou o sapatinho.','小小的鞋子已經回收了。') : t('鍵が開いた。奥の棚に、持ち主の小さな靴が残されている。','Unlocked. A small child’s shoe sits on the back shelf.','Abierto. Un zapato infantil descansa en el estante del fondo.','Destrancado. Um pequeno sapato infantil está na prateleira do fundo.','鎖開了。內側層架上留著物主的小小鞋子。')) : t('……鍵がかかっている。扉はびくともしない。どこかに鍵が残っていればいいが。','...Locked tight. Door won’t budge. Key’s gotta be drifting around somewhere.','...Cerrado con llave. No cede. La llave debe flotar por ahí.','...Trancado. A porta não mexe. A chave deve estar flutuando por aí.','……上鎖了，門紋風不動。希望附近還找得到鑰匙。'), [
+      { label: t('探索画面へ戻る','Back','Volver','Voltar','返回探索畫面'), run: closeDetail },
     ], open ? './prologue-locker-open.webp' : './prologue-locker-closed.webp');
     // 画像上で直接調べる方式は、第4章の熊のぬいぐるみと統一する。
     const image = document.getElementById('flowDetail').querySelector('.flow-detail-scene');
@@ -1312,14 +1333,14 @@
       button.type = 'button';
       if (open) {
         button.classList.add('shoe');
-        button.setAttribute('aria-label', t('ロッカーの中の子供の靴を調べる','Inspect the child’s shoe inside','Inspeccionar el zapato infantil','Inspecionar o sapato infantil'));
-        button.title = t('子供の靴','Child’s Shoe','Zapato infantil','Sapato infantil');
+        button.setAttribute('aria-label', t('ロッカーの中の子供の靴を調べる','Inspect the child’s shoe inside','Inspeccionar el zapato infantil','Inspecionar o sapato infantil','調查置物櫃裡孩子的鞋子'));
+        button.title = t('子供の靴','Child’s Shoe','Zapato infantil','Sapato infantil','孩子的鞋子');
         button.onclick = () => inspectPrologueItem('shoe', lockerDetail);
       } else {
         button.classList.add('handle');
-        button.setAttribute('aria-label', t('ロッカーの留め具を調べる','Inspect locker latch','Inspeccionar pestillo','Inspecionar fecho'));
-        button.title = t('留め具','Latch','Pestillo','Fecho');
-        button.onclick = () => detail(t('施錠されたロッカー','Locked Locker','Casillero cerrado','Armário trancado'), t('鍵穴がある。どうやら壊れてはいない。鍵さえ見つかれば開きそうだ。','Standard keyhole—doesn’t look jammed. Just needs the key.','Cerradura común, no parece trabada. Solo falta la llave.','Fechadura comum, não parece emperrada. Só falta a chave.'), [{ label: t('戻る','Back','Volver','Voltar'), run: lockerDetail }], './prologue-locker-closed.webp');
+        button.setAttribute('aria-label', t('ロッカーの留め具を調べる','Inspect locker latch','Inspeccionar pestillo','Inspecionar fecho','調查置物櫃門鎖'));
+        button.title = t('留め具','Latch','Pestillo','Fecho','門鎖');
+        button.onclick = () => detail(t('施錠されたロッカー','Locked Locker','Casillero cerrado','Armário trancado','上鎖的置物櫃'), t('鍵穴がある。どうやら壊れてはいない。鍵さえ見つかれば開きそうだ。','Standard keyhole—doesn’t look jammed. Just needs the key.','Cerradura común, no parece trabada. Solo falta la llave.','Fechadura comum, não parece emperrada. Só falta a chave.','有個鎖孔，看起來並沒有壞掉，只要找到鑰匙應該就能打開。'), [{ label: t('戻る','Back','Volver','Voltar','返回'), run: lockerDetail }], './prologue-locker-closed.webp');
       }
       wrapper.appendChild(button);
     }
@@ -1328,24 +1349,24 @@
   function letterDetail() {
     const state = st('freighter');
     if (!state.unlocked) {
-      detail(t('古い貨物ケース','Old Cargo Case','Caja de carga antigua','Caixa de carga antiga'), t('電子ロックがかかっている。認証カードの端子も傷んでいるようだ。修復したカードを道具欄で選び、このケースに使おう。','Electronically locked. Select the repaired access card in Tools, then click this case.','Cerradura electrónica. Elige la tarjeta reparada en Herramientas y toca esta caja.','Trava eletrônica. Selecione o cartão reparado em Ferramentas e toque nesta caixa.'), [
-        { label: t('貨物区画に戻る','Back','Volver','Voltar'), run: closeDetail },
+      detail(t('古い貨物ケース','Old Cargo Case','Caja de carga antigua','Caixa de carga antiga','老舊貨物箱'), t('電子ロックがかかっている。認証カードの端子も傷んでいるようだ。修復したカードを道具欄で選び、このケースに使おう。','Electronically locked. Select the repaired access card in Tools, then click this case.','Cerradura electrónica. Elige la tarjeta reparada en Herramientas y toca esta caja.','Trava eletrônica. Selecione o cartão reparado em Ferramentas e toque nesta caixa.','電子鎖處於鎖定狀態，認證卡的接點似乎也受損了。請先在道具欄選取修復好的認證卡，再點擊這個貨物箱。'), [
+        { label: t('貨物区画に戻る','Back','Volver','Voltar','返回貨艙區'), run: closeDetail },
       ], ch6CaseClosedArt);
       return;
     }
-    detail(t('開いた貨物ケース','Open Cargo Case','Caja de carga abierta','Caixa de carga aberta'), t('衣類や緩衝材の間に、古い封筒と小さな木彫りの人形が入っている。','Tucked between old clothes and packing foam lie a yellowed envelope and a small wooden figurine.','Entre ropa vieja y espuma hay un sobre amarillento y una pequeña figura de madera.','Entre roupas velhas e espuma de proteção há um envelope amarelado e um pequeno boneco de madeira.'), [
-      { label: t('貨物区画に戻る','Back','Volver','Voltar'), run: closeDetail },
-      { label: t('木彫りの人形を調べる','Inspect Figurine','Ver figura','Ver boneco'), run: chapterSixDoll },
-      ...(!state.seen.has('letter-event') ? [{ label: t('古い封筒を調べる','Inspect Envelope','Ver sobre','Ver envelope'), run: () => {
+    detail(t('開いた貨物ケース','Open Cargo Case','Caja de carga abierta','Caixa de carga aberta','打開的貨物箱'), t('衣類や緩衝材の間に、古い封筒と小さな木彫りの人形が入っている。','Tucked between old clothes and packing foam lie a yellowed envelope and a small wooden figurine.','Entre ropa vieja y espuma hay un sobre amarillento y una pequeña figura de madera.','Entre roupas velhas e espuma de proteção há um envelope amarelado e um pequeno boneco de madeira.','在衣物與緩衝材之間，放著一個老舊信封和一尊小小的木雕人偶。'), [
+      { label: t('貨物区画に戻る','Back','Volver','Voltar','返回貨艙區'), run: closeDetail },
+      { label: t('木彫りの人形を調べる','Inspect Figurine','Ver figura','Ver boneco','調查木雕人偶'), run: chapterSixDoll },
+      ...(!state.seen.has('letter-event') ? [{ label: t('古い封筒を調べる','Inspect Envelope','Ver sobre','Ver envelope','調查老舊信封'), run: () => {
         state.seen.add('letter-event');
         closeDetail();
         if (stages.freighter.required.every(key => state.found.has(key))) chapterSixLetterFound();
         else {
           state.letterPending = true;
           updateStage('freighter');
-          stageDialogue('ナナ', t('「……宛先が書かれた手紙だ。回収作業を終えたら、エステバンに相談したい。」','"...A letter with an address on it. Once we finish the salvage, I want to talk to Esteban about it."','"...Una carta con dirección. Al terminar la recogida, quiero hablarlo con Esteban."','"...Uma carta com endereço. Quando terminarmos a coleta, quero conversar com o Esteban sobre ela."'));
+          stageDialogue('ナナ', t('「……宛先が書かれた手紙だ。回収作業を終えたら、エステバンに相談したい。」','"...A letter with an address on it. Once we finish the salvage, I want to talk to Esteban about it."','"...Una carta con dirección. Al terminar la recogida, quiero hablarlo con Esteban."','"...Uma carta com endereço. Quando terminarmos a coleta, quero conversar com o Esteban sobre ela."','「……這是一封寫著收件地址的信。等回收工作結束後，我想跟艾斯特班商量一下。」'));
         }
-      } }] : [{ label: t('手紙は確認済み','Letter Checked','Carta revisada','Carta verificada'), run: closeDetail }]),
+      } }] : [{ label: t('手紙は確認済み','Letter Checked','Carta revisada','Carta verificada','已確認信件'), run: closeDetail }]),
     ], ch6CaseOpenArt);
   }
 
@@ -1721,7 +1742,7 @@
       { speaker: 'エステバン', text: '「……くそ。なんで今さら、こんなもんを……。忘れたつもりだったってのによ。」' },
       { text: 'ナナはエステバンの変化に気づかず、画面のヒーローを夢中で見つめていた。' },
       { text: 'その瞳には、先ほどまで知らなかった喜びの光が宿っていた。' },
-    ], () => { renderStage('arcade'); stageDialogue('ナナ', t('「……ぼくも、あんなヒーローになれるかな。」','"...Could I become a hero like that?"','"...¿Podré ser un héroe así algún día?"','"...Será que eu também consigo virar um herói assim?"')); }, { image: ch5HeroStill, label: 'CHAPTER 05 / DISCOVERY', title: '目覚めたヒーロー', note: 'スチル② 準備中', fadeInMs: 1500, delayTextMs: 500, fadeOut: true });
+    ], () => { renderStage('arcade'); stageDialogue('ナナ', t('「……ぼくも、あんなヒーローになれるかな。」','"...Could I become a hero like that?"','"...¿Podré ser un héroe así algún día?"','"...Será que eu também consigo virar um herói assim?"','「……我以後也能成為那樣的英雄嗎？」')); }, { image: ch5HeroStill, label: 'CHAPTER 05 / DISCOVERY', title: '目覚めたヒーロー', note: 'スチル② 準備中', fadeInMs: 1500, delayTextMs: 500, fadeOut: true });
   }
 
   function chapterFiveReturn() {
@@ -1878,7 +1899,7 @@
       { text: 'エステバンは短く鼻を鳴らし、回収した貨物の確認に戻った。' },
       { text: 'その背中を見ながら、ナナは封筒を大切に抱え直した。' },
       { text: '二人は輸送船を後にし、手紙に記された宛先へ向かった。' },
-    ], () => { renderStage('freighter'); stageDialogue('ナナ', t('「……この手紙を、ぼくが届けたいんだ。」','"...I want to deliver this letter."','"...Quiero entregar esta carta."','"...Eu quero entregar esta carta."')); }, { image: ch6LetterStill, label: 'CHAPTER 06 / LETTER', title: '届かなかった手紙', fadeInMs: 1500, delayTextMs: 1500, fadeOut: true });
+    ], () => { renderStage('freighter'); stageDialogue('ナナ', t('「……この手紙を、ぼくが届けたいんだ。」','"...I want to deliver this letter."','"...Quiero entregar esta carta."','"...Eu quero entregar esta carta."','「……這封信，我想親手送去。」')); }, { image: ch6LetterStill, label: 'CHAPTER 06 / LETTER', title: '届かなかった手紙', fadeInMs: 1500, delayTextMs: 1500, fadeOut: true });
   }
 
   function chapterSixTravel() {
@@ -1991,14 +2012,14 @@
     chapterFour().hidden = true;
     window.gameBgm?.setScene(null);
     root().hidden = false;
-    root().innerHTML = `<div class="flow-end"><div><span class="flow-kicker">${t('EPILOGUE / 小さな光','EPILOGUE / A SMALL LIGHT','EPÍLOGO / UNA PEQUEÑA LUZ','EPÍLOGO / PEQUENA LUZ')}</span><h1>${t('回収屋エステバン','Salvager Esteban','Esteban el Recuperador','Esteban, o Recuperador')}</h1><p>${t('誰かが大切にしていた、小さな物。<br>二人のサルベージは、これからも続いていく。','Small things someone once held dear.<br>Together, their salvage goes on.','Pequeñas cosas que alguien atesoró.<br>Juntos, su recuperación continúa.','Pequenas coisas que alguém guardou com carinho.<br>Juntos, o trabalho dos dois continua.')}</p><p class="flow-kicker">© 2026 Tovrinea Studio</p><button class="flow-action" id="flowRestart">${t('最初から','New Game','Nueva partida','Novo jogo')}</button></div></div>`;
+    root().innerHTML = `<div class="flow-end"><div><span class="flow-kicker">${t('EPILOGUE / 小さな光','EPILOGUE / A SMALL LIGHT','EPÍLOGO / UNA PEQUEÑA LUZ','EPÍLOGO / PEQUENA LUZ','EPILOGUE / 微小的光芒')}</span><h1>${t('回収屋エステバン','Salvager Esteban','Esteban el Recuperador','Esteban, o Recuperador','回收屋艾斯特班')}</h1><p>${t('誰かが大切にしていた、小さな物。<br>二人のサルベージは、これからも続いていく。','Small things someone once held dear.<br>Together, their salvage goes on.','Pequeñas cosas que alguien atesoró.<br>Juntos, su recuperación continúa.','Pequenas coisas que alguém guardou com carinho.<br>Juntos, o trabalho dos dois continua.','曾被某個人深深珍惜的小小物品。<br>兩人的回收之旅，今後也將繼續下去。')}</p><p class="flow-kicker">© 2026 Tovrinea Studio</p><button class="flow-action" id="flowRestart">${t('最初から','New Game','Nueva partida','Novo jogo','從頭開始')}</button></div></div>`;
     saveProgress('end');
     document.getElementById('flowRestart').onclick = () => window.gameMenu?.openStartConfirm?.();
   }
   function showReplayEnd(){
     haltTyping(); sequence=null; chapterFour().hidden=true; root().hidden=false;
     window.gameBgm?.setScene(null);
-    root().innerHTML=`<div class="flow-end"><div><span class="flow-kicker">CHAPTER REPLAY / COMPLETE</span><h1>${t('章の再プレイ完了','Chapter Replay Complete','Repetición completada','Repetição concluída')}</h1><p>${t('本編の進行状況は変更されていません。','Your main save progress has not been modified.','Tu partida principal no ha cambiado.','Seu progresso principal não foi alterado.')}</p><button class="flow-action" id="replayExit">${t('本編に戻る','Return to Main Save','Volver a la partida','Voltar ao jogo principal')}</button></div></div>`;
+    root().innerHTML=`<div class="flow-end"><div><span class="flow-kicker">CHAPTER REPLAY / COMPLETE</span><h1>${t('章の再プレイ完了','Chapter Replay Complete','Repetición completada','Repetição concluída','章節重玩完成')}</h1><p>${t('本編の進行状況は変更されていません。','Your main save progress has not been modified.','Tu partida principal no ha cambiado.','Seu progresso principal não foi alterado.','主線進度並未受到影響。')}</p><button class="flow-action" id="replayExit">${t('本編に戻る','Return to Main Save','Volver a la partida','Voltar ao jogo principal','返回主線存檔')}</button></div></div>`;
     saveProgress('end');
     document.getElementById('replayExit').onclick=exitReplay;
   }

@@ -1,15 +1,16 @@
 /* Player-facing chapter labels. Internal stage/save identifiers are deliberately unchanged. */
 (() => {
   const entries = Object.freeze({
-    prologue: Object.freeze({ number: 1, title: '小さな形見', titleEn: 'Small Keepsakes', titleEs: 'Pequeños recuerdos', titlePtBr: 'Pequenas Lembranças' }),
-    chapter4: Object.freeze({ number: 2, title: '忘れられた居住区', titleEn: 'Forgotten Quarters', titleEs: 'Barrio olvidado', titlePtBr: 'Setor Esquecido' }),
-    arcade: Object.freeze({ number: 3, title: '忘れられたヒーロー', titleEn: 'Forgotten Hero', titleEs: 'Héroe olvidado', titlePtBr: 'Herói Esquecido' }),
-    freighter: Object.freeze({ number: 4, title: '届けられなかった手紙', titleEn: 'The Undelivered Letter', titleEs: 'La carta sin entregar', titlePtBr: 'A Carta Não Entregue' }),
+    prologue: Object.freeze({ number: 1, title: '小さな形見', titleEn: 'Small Keepsakes', titleEs: 'Pequeños recuerdos', titlePtBr: 'Pequenas Lembranças', titleZhTw: '小小的遺物' }),
+    chapter4: Object.freeze({ number: 2, title: '忘れられた居住区', titleEn: 'Forgotten Quarters', titleEs: 'Barrio olvidado', titlePtBr: 'Setor Esquecido', titleZhTw: '被遺忘的居住區' }),
+    arcade: Object.freeze({ number: 3, title: '忘れられたヒーロー', titleEn: 'Forgotten Hero', titleEs: 'Héroe olvidado', titlePtBr: 'Herói Esquecido', titleZhTw: '被遺忘的英雄' }),
+    freighter: Object.freeze({ number: 4, title: '届けられなかった手紙', titleEn: 'The Undelivered Letter', titleEs: 'La carta sin entregar', titlePtBr: 'A Carta Não Entregue', titleZhTw: '未能送達的信' }),
   });
   const lang = () => window.gameI18n?.getLang?.() || 'ja';
   const number = id => entries[id]?.number;
   const japanese = id => {
     const l = lang();
+    if (l === 'zh-TW') return number(id) ? `第${number(id)}章` : id === 'epilogue' ? '終章' : '';
     if (l === 'pt-BR' || l === 'es') return number(id) ? `Capítulo ${number(id)}` : id === 'epilogue' ? 'Epílogo' : '';
     if (l === 'en') return number(id) ? `Chapter ${number(id)}` : id === 'epilogue' ? 'Epilogue' : '';
     return number(id) ? `第${number(id)}章` : id === 'epilogue' ? 'エピローグ' : '';
@@ -21,6 +22,7 @@
   };
   const title = id => {
     const l = lang();
+    if (l === 'zh-TW') return entries[id]?.titleZhTw || entries[id]?.title || '';
     if (l === 'pt-BR') return entries[id]?.titlePtBr || entries[id]?.titleEn || entries[id]?.title || '';
     if (l === 'es') return entries[id]?.titleEs || entries[id]?.titleEn || entries[id]?.title || '';
     if (l === 'en') return entries[id]?.titleEn || entries[id]?.title || '';
@@ -28,6 +30,7 @@
   };
   const name = id => {
     const l = lang();
+    if (l === 'zh-TW') return number(id) ? `第${number(id)}章「${title(id)}」` : id === 'epilogue' ? '終章' : '';
     if (l === 'pt-BR' || l === 'es') return number(id) ? `Cap. ${number(id)}: ${title(id)}` : id === 'epilogue' ? 'Epílogo' : '';
     if (l === 'en') return number(id) ? `Chapter ${number(id)}: ${title(id)}` : id === 'epilogue' ? 'Epilogue' : '';
     return `${japanese(id)}「${title(id)}」`;

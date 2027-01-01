@@ -131,31 +131,32 @@
     const orientTitle = doc.getElementById('orientation-title');
     const orientDesc = doc.getElementById('orientation-desc');
     const orientDismiss = doc.getElementById('orientation-dismiss');
-    const t = (ja, en, es, pt) => (win.gameI18n?.t ? win.gameI18n.t(ja, en, es, pt) : ja);
+    const t = (ja, en, es, pt, zh) => (win.gameI18n?.t ? win.gameI18n.t(ja, en, es, pt, zh) : ja);
 
     function applyShellLang() {
-      const appName = t('回収屋エステバン', 'Salvager Esteban', 'Esteban el Recuperador', 'Esteban, o Recuperador');
+      const appName = t('回収屋エステバン', 'Salvager Esteban', 'Esteban el Recuperador', 'Esteban, o Recuperador', '回收屋艾斯特班');
       if (viewport) viewport.setAttribute('aria-label', appName);
       if (frame) frame.title = appName;
-      if (toastClose) toastClose.setAttribute('aria-label', t('通知を閉じる', 'Dismiss notice', 'Cerrar aviso', 'Fechar aviso'));
-      if (orientPrompt) orientPrompt.setAttribute('aria-label', t('横画面でのプレイを推奨', 'Landscape mode recommended', 'Modo horizontal recomendado', 'Modo paisagem recomendado'));
-      if (orientTitle) orientTitle.textContent = t('端末を横向きにしてください', 'Rotate to Landscape', 'Gira el dispositivo', 'Gire o aparelho');
+      if (toastClose) toastClose.setAttribute('aria-label', t('通知を閉じる', 'Dismiss notice', 'Cerrar aviso', 'Fechar aviso', '關閉通知'));
+      if (orientPrompt) orientPrompt.setAttribute('aria-label', t('横画面でのプレイを推奨', 'Landscape mode recommended', 'Modo horizontal recomendado', 'Modo paisagem recomendado', '建議使用橫向畫面遊玩'));
+      if (orientTitle) orientTitle.textContent = t('端末を横向きにしてください', 'Rotate to Landscape', 'Gira el dispositivo', 'Gire o aparelho', '請將裝置轉為橫向');
       if (orientDesc) {
         orientDesc.textContent = t(
           'このゲームは横画面プレイに最適化されています。端末を横向きにすると、探索画面や文字が大きく見やすく表示されます。',
           'This game is built for landscape view. Rotate your device for a larger, clearer display.',
           'Este juego está diseñado en horizontal. Gira tu dispositivo para ver mejor la escena y los textos.',
-          'Este jogo foi feito para o modo paisagem. Gire o aparelho para ver melhor o cenário e os textos.'
+          'Este jogo foi feito para o modo paisagem. Gire o aparelho para ver melhor o cenário e os textos.',
+          '本遊戲針對橫向畫面最佳化。將裝置轉為橫向，即可更清楚地檢視探索畫面與文字。'
         );
       }
-      if (orientDismiss) orientDismiss.textContent = t('このまま続ける', 'Continue Anyway', 'Seguir así', 'Continuar assim');
-      if (tools) tools.setAttribute('aria-label', t('画面全体の拡大縮小', 'Screen zoom controls', 'Zoom de pantalla', 'Zoom da tela'));
+      if (orientDismiss) orientDismiss.textContent = t('このまま続ける', 'Continue Anyway', 'Seguir así', 'Continuar assim', '維持現狀繼續');
+      if (tools) tools.setAttribute('aria-label', t('画面全体の拡大縮小', 'Screen zoom controls', 'Zoom de pantalla', 'Zoom da tela', '整體畫面縮放'));
       const minusBtnEl = doc.getElementById('canvas-minus');
       const plusBtnEl = doc.getElementById('canvas-plus');
       const resetBtnEl = doc.getElementById('canvas-reset');
-      if (minusBtnEl) minusBtnEl.setAttribute('aria-label', t('画面全体を縮小', 'Zoom out', 'Alejar', 'Reduzir zoom'));
-      if (plusBtnEl) plusBtnEl.setAttribute('aria-label', t('画面全体を拡大', 'Zoom in', 'Acercar', 'Ampliar zoom'));
-      if (resetBtnEl) resetBtnEl.textContent = t('全体', 'Fit', 'Ajustar', 'Ajustar');
+      if (minusBtnEl) minusBtnEl.setAttribute('aria-label', t('画面全体を縮小', 'Zoom out', 'Alejar', 'Reduzir zoom', '縮小整體畫面'));
+      if (plusBtnEl) plusBtnEl.setAttribute('aria-label', t('画面全体を拡大', 'Zoom in', 'Acercar', 'Ampliar zoom', '放大整體畫面'));
+      if (resetBtnEl) resetBtnEl.textContent = t('全体', 'Fit', 'Ajustar', 'Ajustar', '全畫面');
       updateFullscreenButtonVisual();
     }
 
@@ -176,7 +177,7 @@
       : null;
     query.delete('canvas-preview');
     frame.src =
-      'desktop-game.html?ui=115' +
+      'desktop-game.html?ui=116' +
       (query.size ? '&' + query.toString() : '') +
       win.location.hash;
 
@@ -263,8 +264,8 @@
       fsBtn.setAttribute(
         'aria-label',
         fsActive
-          ? t('全画面表示を解除', 'Exit fullscreen', 'Salir de pantalla completa', 'Sair da tela cheia')
-          : t('全画面表示に切り替え', 'Enter fullscreen', 'Pantalla completa', 'Tela cheia')
+          ? t('全画面表示を解除', 'Exit fullscreen', 'Salir de pantalla completa', 'Sair da tela cheia', '結束全螢幕顯示')
+          : t('全画面表示に切り替え', 'Enter fullscreen', 'Pantalla completa', 'Tela cheia', '切換為全螢幕顯示')
       );
       if (fsLabel) fsLabel.textContent = fsActive ? 'EXIT FULLSCREEN' : 'FULLSCREEN';
       if (fsIcon) fsIcon.innerHTML = fsActive ? ICON_EXIT : ICON_ENTER;
@@ -361,7 +362,8 @@
                 'iPhone / iPad の Safari では、共有ボタン →「ホーム画面に追加」から起動するとアドレスバーなしの大画面でプレイできます。このまま通常表示でもプレイできます。',
                 'On iPhone/iPad Safari, tap Share → "Add to Home Screen" to launch full screen without the address bar. You can also keep playing here.',
                 'En Safari de iPhone/iPad, pulsa Compartir → «Añadir a pantalla de inicio» para jugar sin barra de direcciones. También puedes seguir jugando aquí.',
-                'No Safari do iPhone/iPad, toque em Compartilhar → "Adicionar à Tela de Início" para jogar sem barra de endereços. Você também pode continuar jogando aqui.'
+                'No Safari do iPhone/iPad, toque em Compartilhar → "Adicionar à Tela de Início" para jogar sem barra de endereços. Você também pode continuar jogando aqui.',
+                '在 iPhone / iPad 的 Safari 中，點擊「分享」→「加入主畫面」即可在無網址列的大畫面下遊玩，也可以直接維持目前畫面繼續遊戲。'
               ),
               8000
             );
@@ -371,7 +373,8 @@
                 'お使いのブラウザーまたは表示環境では全画面表示を利用できません。このまま通常表示でプレイできます。',
                 'Fullscreen is not available in this browser or view. You can continue playing normally.',
                 'La pantalla completa no está disponible en este navegador. Puedes seguir jugando normalmente.',
-                'A tela cheia não está disponível neste navegador. Você pode continuar jogando normalmente.'
+                'A tela cheia não está disponível neste navegador. Você pode continuar jogando normalmente.',
+                '目前的瀏覽器或顯示環境不支援全螢幕顯示，您仍可直接以一般畫面繼續遊玩。'
               )
             );
           }
@@ -388,7 +391,8 @@
             '全画面表示を開始できませんでした。このまま通常表示でプレイできます。',
             'Could not enter fullscreen. You can continue playing normally.',
             'No se pudo activar la pantalla completa. Puedes seguir jugando normalmente.',
-            'Não foi possível ativar a tela cheia. Você pode continuar jogando normalmente.'
+            'Não foi possível ativar a tela cheia. Você pode continuar jogando normalmente.',
+            '無法進入全螢幕顯示，您仍可直接以一般畫面繼續遊玩。'
           ));
           return;
         }
@@ -404,7 +408,8 @@
               '全画面表示に切り替えられませんでした。ホーム画面に追加して起動すると大画面でプレイできます。',
               'Could not switch to fullscreen. Add to Home Screen for a full-screen view.',
               'No se pudo cambiar a pantalla completa. Añádelo a tu pantalla de inicio para jugar en grande.',
-              'Não foi possível mudar para tela cheia. Adicione à Tela de Início para jogar em tela maior.'
+              'Não foi possível mudar para tela cheia. Adicione à Tela de Início para jogar em tela maior.',
+              '無法切換為全螢幕顯示。建議加入主畫面後開啟，即可享有大畫面體驗。'
             )
           );
         } else {
@@ -413,7 +418,8 @@
               'このブラウザーまたは埋め込み環境では全画面表示が制限されています。このまま通常表示でプレイできます。',
               'Fullscreen is restricted in this browser or embedded view. You can keep playing normally.',
               'La pantalla completa está restringida aquí. Puedes seguir jugando normalmente.',
-              'A tela cheia é restrita neste navegador ou janela. Você pode continuar jogando normalmente.'
+              'A tela cheia é restrita neste navegador ou janela. Você pode continuar jogando normalmente.',
+              '此瀏覽器或內嵌環境限制了全螢幕顯示，您仍可直接以一般畫面繼續遊玩。'
             )
           );
         }
