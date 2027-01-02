@@ -375,5 +375,58 @@ html[data-lang="zh-TW"] .flow-console-btn{
  line-height:1.32;
 }
 
+/* Korean (ko-KR) typography, Hangul word-break, and overflow safeguards. */
+html[data-lang="ko-KR"] body,
+html[data-lang="ko-KR"] .orbital-title-btn,
+html[data-lang="ko-KR"] .gm-panel{
+ font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","NanumGothic",system-ui,-apple-system,sans-serif;
+}
+html[data-lang="ko-KR"] .orbital-title-logo{
+ font-family:"Noto Serif KR","Batang","AppleMyungjo","Malgun Gothic",Georgia,serif;
+ letter-spacing:.12em;
+}
+html[data-lang="ko-KR"] .app .panel p,
+html[data-lang="ko-KR"] .flow-wrap .flow-pane p,
+html[data-lang="ko-KR"] .modalbox p,
+html[data-lang="ko-KR"] .flow-detail p,
+html[data-lang="ko-KR"] .gm-panel p,
+html[data-lang="ko-KR"][data-unified-canvas] .story-cinema .story-caption,
+html[data-lang="ko-KR"][data-unified-canvas] .app .layout>.dialogue p,
+html[data-lang="ko-KR"][data-unified-canvas] .flow-wrap .flow-body>.flow-dialogue p{
+ word-break:keep-all;
+ overflow-wrap:break-word;
+}
+html[data-lang="ko-KR"] .flow-wrap .flow-cargo-slot small,
+html[data-lang="ko-KR"] .app .slot small,
+html[data-lang="ko-KR"] .flow-wrap .flow-tool small,
+html[data-lang="ko-KR"] .flow-wrap .flow-tool em{
+ white-space:normal;
+ word-break:keep-all;
+ overflow-wrap:break-word;
+ line-height:1.25;
+}
+html[data-lang="ko-KR"] .hotspot .tag,
+html[data-lang="ko-KR"] .flow-hotspot span{
+ max-width:210px;
+ white-space:normal;
+ word-break:keep-all;
+ overflow-wrap:break-word;
+ text-align:center;
+ line-height:1.3;
+}
+html[data-lang="ko-KR"] .modalactions .btn,
+html[data-lang="ko-KR"] .choices .btn,
+html[data-lang="ko-KR"] .flow-detail-actions button,
+html[data-lang="ko-KR"] .flow-end button,
+html[data-lang="ko-KR"] .gm-panel button,
+html[data-lang="ko-KR"] .cl-slot-pick,
+html[data-lang="ko-KR"] .cl-sym-btn,
+html[data-lang="ko-KR"] .flow-console-btn{
+ white-space:normal;
+ word-break:keep-all;
+ overflow-wrap:break-word;
+ line-height:1.32;
+}
+
 
 

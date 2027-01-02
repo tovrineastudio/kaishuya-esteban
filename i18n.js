@@ -1,12 +1,12 @@
-/* Shared JA/EN/ES/PT-BR/ZH-TW language controller for Salvager Esteban (回収屋エステバン).
- * Stores `lang: 'ja' | 'en' | 'es' | 'pt-BR' | 'zh-TW'` inside existing `orbital-salvage-settings-v1`
+/* Shared JA/EN/ES/PT-BR/ZH-TW/KO-KR language controller for Salvager Esteban (回収屋エステバン).
+ * Stores `lang: 'ja' | 'en' | 'es' | 'pt-BR' | 'zh-TW' | 'ko-KR'` inside existing `orbital-salvage-settings-v1`
  * without altering save keys, progress data, or internal identifiers.
  */
 (() => {
   'use strict';
 
   const SETTINGS_KEY = 'orbital-salvage-settings-v1';
-  const VALID = new Set(['ja', 'en', 'es', 'pt-BR', 'zh-TW']);
+  const VALID = new Set(['ja', 'en', 'es', 'pt-BR', 'zh-TW', 'ko-KR']);
 
   function readStoredLang() {
     try {
@@ -40,15 +40,17 @@
       document.documentElement.dataset.lang = currentLang;
     } catch (_) {}
     try {
-      document.title = currentLang === 'zh-TW'
-        ? '回收屋艾斯特班'
-        : currentLang === 'pt-BR'
-          ? 'Esteban, o Recuperador'
-          : currentLang === 'es'
-            ? 'Esteban el Recuperador'
-            : currentLang === 'en'
-              ? 'Salvager Esteban'
-              : '回収屋エステバン';
+      document.title = currentLang === 'ko-KR'
+        ? '회수꾼 에스테반'
+        : currentLang === 'zh-TW'
+          ? '回收屋艾斯特班'
+          : currentLang === 'pt-BR'
+            ? 'Esteban, o Recuperador'
+            : currentLang === 'es'
+              ? 'Esteban el Recuperador'
+              : currentLang === 'en'
+                ? 'Salvager Esteban'
+                : '回収屋エステバン';
     } catch (_) {}
   }
 
@@ -100,6 +102,18 @@
     'ヒーロー': '英雄',
   };
 
+  const SPEAKER_KO_KR = {
+    'エステバン': '에스테반',
+    'ナナ': '나나',
+    '依頼人': '의뢰인',
+    '男の子': '소년',
+    '老婦人': '노부인',
+    '効果音': '효과음',
+    'スキャン': '스캔',
+    '調査': '조사',
+    'ヒーロー': '히어로',
+  };
+
   function getLang() {
     return currentLang;
   }
@@ -120,11 +134,16 @@
     return currentLang === 'zh-TW';
   }
 
+  function isKoKr() {
+    return currentLang === 'ko-KR';
+  }
+
   function isLatin() {
     return currentLang === 'en' || currentLang === 'es' || currentLang === 'pt-BR';
   }
 
-  function t(ja, en, es, ptBr, zhTw) {
+  function t(ja, en, es, ptBr, zhTw, koKr) {
+    if (currentLang === 'ko-KR') return koKr !== undefined ? koKr : ja;
     if (currentLang === 'zh-TW') return zhTw !== undefined ? zhTw : ja;
     if (currentLang === 'pt-BR') return ptBr !== undefined ? ptBr : en;
     if (currentLang === 'es') return es !== undefined ? es : en;
@@ -134,6 +153,7 @@
 
   function speaker(who) {
     if (!who) return '';
+    if (currentLang === 'ko-KR') return SPEAKER_KO_KR[who] || who;
     if (currentLang === 'zh-TW') return SPEAKER_ZH_TW[who] || who;
     if (currentLang === 'pt-BR') return SPEAKER_PT_BR[who] || SPEAKER_EN[who] || who;
     if (currentLang === 'es') return SPEAKER_ES[who] || SPEAKER_EN[who] || who;
@@ -142,8 +162,8 @@
   }
 
   function speakerRole(who) {
-    if (who === 'ナナ' || who === 'Nana' || who === '娜娜') return 'nana';
-    if (who === 'エステバン' || who === 'Esteban' || who === '艾斯特班') return 'esteban';
+    if (who === 'ナナ' || who === 'Nana' || who === '娜娜' || who === '나나') return 'nana';
+    if (who === 'エステバン' || who === 'Esteban' || who === '艾斯特班' || who === '에스테반') return 'esteban';
     return 'scan';
   }
 
@@ -206,6 +226,7 @@
     isEs,
     isPtBr,
     isZhTw,
+    isKoKr,
     isLatin,
     t,
     speaker,

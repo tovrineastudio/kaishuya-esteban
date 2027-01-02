@@ -82,7 +82,7 @@
     function setScanner(on) {
       scanning=!!on;
       viewport.classList.toggle('explore-scanning',scanning);
-      if (scanButton) {scanButton.setAttribute('aria-pressed',String(scanning));const t=(ja,en,es,pt,zh)=>window.gameI18n?.t?window.gameI18n.t(ja,en,es,pt,zh):ja;scanButton.textContent=scanning?t('スキャン終了','Stop Scan','Parar','Parar','結束掃描'):t('スキャン','Scan','Escanear','Escanear','掃描');}
+      if (scanButton) {scanButton.setAttribute('aria-pressed',String(scanning));const t=(ja,en,es,pt,zh,ko)=>window.gameI18n?.t?window.gameI18n.t(ja,en,es,pt,zh,ko):ja;scanButton.textContent=scanning?t('スキャン終了','Stop Scan','Parar','Parar','結束掃描','스캔 종료'):t('スキャン','Scan','Escanear','Escanear','掃描','스캔');}
       if (scanning) {
         viewport.classList.remove('scan-sweep');
         void viewport.offsetWidth;
